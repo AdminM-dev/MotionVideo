@@ -10,10 +10,10 @@ import { dropD } from "../drop";
 const FPS = 30;
 const INK = "#2A2A27", PAPER = "#FDFCFB", MINT = "#BFE0D6", BROWN = "#3B1F1A", PEN = "#22398C", EDGE = "#EFEDE8";
 const R = 30;
-export const BIBLIO_DURATION = 11 * FPS;
+export const BIBLIO_DURATION = 13 * FPS;
 const cl = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-const OUT = Easing.bezier(0.16, 1, 0.3, 1); // arrivée longue
+const OUT = Easing.bezier(0.08, 0.82, 0.17, 1); // pic de vitesse immédiat, arrivée très longue (Chris Moran)
 const SMOOTH = Easing.bezier(0.45, 0, 0.15, 1);
 const POP = Easing.bezier(0.2, 0.9, 0.25, 1.15);
 const ez = (t: number, a: number, b: number, e = SMOOTH) => e(cl((t - a) / (b - a)));
@@ -43,27 +43,27 @@ const END = [750, 960]; // centre du livre devant nous (dos à x = 540 une fois 
 const END_S = 600 / BH;
 function book(t: number) {
   const tip = bump(t, 4.6, 5.25); // il bascule d'abord hors de l'étagère
-  const u = ez(t, 4.95, 6.2, OUT);
-  const v = ez(t, 5.0, 6.35, OUT); // la rotation suit, un peu en retard
+  const u = ez(t, 4.95, 6.9, OUT);
+  const v = ez(t, 5.05, 7.1, OUT); // la rotation suit, un peu en retard
   const start = [spineX(CHOSEN) + SW / 2, SHELF_Y - SH / 2];
   const ctrl = [start[0] + 40, start[1] - 260];
   const x = (1 - u) ** 2 * start[0] + 2 * u * (1 - u) * ctrl[0] + u * u * END[0];
   const y = (1 - u) ** 2 * start[1] + 2 * u * (1 - u) * ctrl[1] + u * u * END[1];
-  const settle = t > 6.2 ? Math.exp(-(t - 6.2) * 5) * Math.sin((t - 6.2) * 14) : 0;
+  const settle = t > 6.0 ? Math.exp(-(t - 6.0) * 3) * Math.sin((t - 6.0) * 9) : 0;
   return { u, x, y, z: 260 * Math.sin(Math.PI * u) * (1 - u * 0.3), ry: 90 * (1 - v), rx: -9 * tip + 1.5 * settle, rz: -4 * bump(t, 5.0, 6.0) + 1.2 * settle, s: lerp(1, END_S, u) };
 }
 /* caméra : recul, puis dérive lente et légère approche */
-const KEYS: [number, number, number, number][] = [[SWITCH, HLC[0], HLC[1], 7.2], [SWITCH + 0.15, HLC[0], HLC[1], 7.2], [4.3, 540, 980, 1]];
+const KEYS: [number, number, number, number][] = [[SWITCH, HLC[0], HLC[1], 7.2], [SWITCH + 0.15, HLC[0], HLC[1], 7.2], [4.6, 540, 980, 1]];
 function cam(t: number) {
   const k = OUT(cl((t - KEYS[1][0]) / (KEYS[2][0] - KEYS[1][0])));
   const base = t < KEYS[1][0] ? { x: KEYS[0][1], y: KEYS[0][2], s: KEYS[0][3] } : { x: lerp(KEYS[1][1], KEYS[2][1], k), y: lerp(KEYS[1][2], KEYS[2][2], k), s: logLerp(KEYS[1][3], KEYS[2][3], k) };
   const drift = cl((t - SWITCH) / 1.5);
-  const push = 1 + 0.06 * ez(t, 6.0, 11, Easing.linear);
+  const push = 1 + 0.06 * ez(t, 6.0, 13, Easing.linear);
   return { x: base.x + drift * (7 * Math.sin(0.55 * t) + (960 - 980) * ez(t, 6, 9)), y: base.y + drift * 5 * Math.sin(0.4 * t + 1) + (960 - 980) * ez(t, 6, 9) * 0, s: base.s * push * (1 + 0.006 * drift * Math.sin(0.3 * t)) };
 }
 /* pages : départs qui se chevauchent, montée vive, pose lente */
-const TURN = Easing.bezier(0.3, 0, 0.12, 1);
-const FLIPS = [[6.35, 0.95], [7.45, 0.8], [8.2, 0.8]];
+const TURN = Easing.bezier(0.2, 0.55, 0.1, 1);
+const FLIPS = [[6.9, 1.3], [8.0, 1.2], [8.75, 1.2]];
 const flipK = (t: number, i: number) => TURN(cl((t - FLIPS[i][0]) / FLIPS[i][1]));
 const hopH = (t: number) => { for (const [t0] of FLIPS.slice(1)) { const u = (t - t0 + 0.05) / 0.5; if (u > 0 && u < 1) return 80 * 4 * u * (1 - u); } return 0; };
 
@@ -105,6 +105,19 @@ const Leaf: React.FC<{ k: number; front: React.ReactNode; back: React.ReactNode;
   );
 };
 const Page: React.FC<{ children?: React.ReactNode }> = ({ children }) => <div style={{ position: "absolute", inset: 0, background: PAPER, boxShadow: "inset 0 0 0 1.5px rgba(42,42,39,.12)" }}>{children}</div>;
+
+/* annotation : ellipse au stylo bleu, ouverte, qui se trace ; bord rugueux qui bouge (edge boil) et bout effilé */
+const ELL = "M 300 150 C 340 118 300 108 196 112 C 96 116 22 132 26 168 C 30 206 140 214 236 206 C 320 199 352 178 330 150 C 318 136 296 128 262 124";
+const PenEllipse: React.FC<{ p: number; seed: number }> = ({ p, seed }) => {
+  if (p <= 0) return null;
+  const seg = (end: number, w: number, o = 1) => <path d={ELL} pathLength={1} fill="none" stroke={PEN} strokeWidth={w} strokeLinecap="round" strokeDasharray={`${Math.max(0, end)} 2`} opacity={o} />;
+  return (
+    <svg width={BW} height={BH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+      <filter id="boil" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves={2} seed={seed % 6} /><feDisplacementMap in="SourceGraphic" scale={3.2} /></filter>
+      <g filter="url(#boil)"><g transform="translate(0 47) scale(1 0.8)">{seg(p - 0.06, 5.5)}{seg(p - 0.025, 4)}{seg(p, 2.4)}</g></g>
+    </svg>
+  );
+};
 
 /* hasard déterministe pour la saccade */
 const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -161,9 +174,9 @@ const CurlPages: React.FC<{ k1: number; k2: number }> = ({ k1, k2 }) => {
 
 export const PlancheBibliotheque: React.FC<{ grain?: boolean; tactile?: boolean }> = ({ grain, tactile }) => {
   const raw = useCurrentFrame() / FPS;
-  const t = tactile ? Math.floor(raw * 10) / 10 : raw; // 10 images/s en version tactile
+  const t = Math.floor(raw * 12) / 12; // 12 images/s
   const tick = Math.floor(raw * 6);
-  const jit = (i: number, a = 1.6) => (tactile ? { x: (rnd(tick + i * 31) - 0.5) * 2 * a, y: (rnd(tick + i * 57 + 3) - 0.5) * 2 * a, r: (rnd(tick + i * 91 + 7) - 0.5) * 0.7 } : { x: 0, y: 0, r: 0 });
+  const jit = (i: number, a = 1.6) => (false && tactile ? { x: (rnd(tick + i * 31) - 0.5) * 2 * a, y: (rnd(tick + i * 57 + 3) - 0.5) * 2 * a, r: (rnd(tick + i * 91 + 7) - 0.5) * 0.7 } : { x: 0, y: 0, r: 0 });
   const jb = jit(9, 1.4);
   const lib = t >= SWITCH;
   const mk = ez(t, 0.2, SWITCH, Easing.bezier(0.5, 0, 0.9, 0.6));
@@ -173,25 +186,29 @@ export const PlancheBibliotheque: React.FC<{ grain?: boolean; tactile?: boolean 
   const hlK = 1 - ez(t, 4.7, 5.2);
   const shelfK = ez(t, 3.3, 3.8, OUT);
   const dim = 1 - 0.7 * ez(t, 4.9, 5.8);
-  const inA = ez(t, 9.0, 9.5, OUT), inB = POP(cl((t - 9.25) / 0.45));
+  const inA = ez(t, 9.7, 10.9, OUT), inB = OUT(cl((t - 9.95) / 1.2));
   const moving = t >= 4.6;
   // goutte : posée sur le haut du livre, puis sur la page
-  const sitK = ez(t, SWITCH + 0.1, 4.0, OUT);
+  const sitK = ez(t, SWITCH + 0.1, 4.5, OUT);
   const bookTop = [b.x, b.y - (BH * b.s) / 2];
-  const onPage = ez(t, 6.0, 6.5, OUT);
+  const onPage = ez(t, 6.6, 7.6, OUT);
   const dw = !moving ? [lerp(HLC[0], spineX(CHOSEN) + SW / 2, sitK), lerp(HLC[1], SHELF_Y - SH, sitK)] : [lerp(bookTop[0], END[0], onPage), lerp(bookTop[1], END[1] + 210, onPage)];
   const lift = R * (!moving ? sitK : 1 - onPage);
   const scr = lib ? [(dw[0] - c.x) * c.s + 540, (dw[1] - c.y) * c.s + 960 - lift] : [540, 960];
   const dt = 1 / 120;
   const h = hopH(t), vy = -(hopH(t + dt) - hopH(t - dt)) / (2 * dt);
   const b2 = book(t + dt), b1 = book(t - dt);
-  const vx = moving && t < 6.3 ? ((b2.x - b1.x) / (2 * dt)) * c.s : 0;
-  const d = dropD({ t, cx: scr[0], cy: scr[1], R, vx, vy, h, lands: [6.5, 7.95, 8.7], brakes: [] });
+  const vx = moving && t < 7 ? ((b2.x - b1.x) / (2 * dt)) * c.s : 0;
+  const d = dropD({ t, cx: scr[0], cy: scr[1], R, vx, vy, h, lands: [8.45, 9.2], brakes: [] });
   // voisins : petite oscillation quand le volume part
   const wob = (i: number) => (i === 2 ? 2.2 : i === 1 ? 0.8 : 0.3) * Math.exp(-Math.max(0, t - 4.9) * 3.5) * Math.sin(Math.max(0, t - 4.9) * 11) * (t > 4.9 ? 1 : 0);
   const coverK = flipK(t, 0);
+  const wv = (k: number) => Math.sin(t * 3.1 + k) * 0.6 + Math.sin(t * 7.7 + k * 2) * 0.4;
+  const weave = { x: 0.9 * wv(1), y: 0.9 * wv(4) };
+  const flicker = 1 + 0.012 * (rnd(Math.floor(raw * 12)) - 0.5) * 2;
   return (
     <AbsoluteFill style={{ background: PAPER, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: PAPER, transform: `translate(${weave.x}px, ${weave.y}px) scale(1.004)`, filter: `brightness(${flicker})` }}>
       {!lib && (
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
           <g transform={`translate(540 960) scale(${ms}) translate(${-I[0]} ${-I[1]})`}>
@@ -206,7 +223,7 @@ export const PlancheBibliotheque: React.FC<{ grain?: boolean; tactile?: boolean 
       {lib && (
         <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(540px, 960px) scale(${c.s}) translate(${-c.x}px, ${-c.y}px)` }}>
           <div style={{ position: "absolute", left: -1200, top: -1200, width: 3480, height: 4320, ...gridBg(60, 1.5 / c.s) }} />
-          {(() => { const k = ez(t, SWITCH + 0.1, 4.0, OUT); const vw = 1080 / c.s, vh = 1920 / c.s;
+          {(() => { const k = ez(t, SWITCH + 0.1, 4.5, OUT); const vw = 1080 / c.s, vh = 1920 / c.s;
             return <div style={{ position: "absolute", left: lerp(c.x - vw / 2 - 10, HL.x, k), top: lerp(c.y - vh / 2 - 10, HL.y, k), width: lerp(vw + 20, HL.w, k), height: lerp(vh + 20, HL.h, k), background: MINT, opacity: hlK }} />; })()}
           <div style={{ opacity: dim }}>
             {VOLS.map((_, i) => (i === CHOSEN ? null : <SpineFace key={i} i={i} style={{ left: spineX(i), top: SHELF_Y - SH, transformOrigin: "50% 100%", transform: `translate(${jit(i).x}px, ${jit(i).y}px) scaleY(${grow(t, i)}) rotate(${wob(i) + jit(i).r}deg)`, opacity: cl(grow(t, i) * 3) }} />))}
@@ -229,7 +246,8 @@ export const PlancheBibliotheque: React.FC<{ grain?: boolean; tactile?: boolean 
                   <div style={{ position: "absolute", left: -BW / 2, top: -BH / 2, width: BW, height: BH, transform: `translateZ(${BT / 2 - 3}px)` }}>
                     <Page>
                       <div style={{ position: "absolute", left: 44, top: 96, opacity: inA, translate: `0px ${(1 - inA) * 10}px`, font: `500 30px/1 ${SANS}`, color: INK }}>Un nouveau</div>
-                      <div style={{ position: "absolute", left: 40, top: 136, opacity: cl(inB * 2), scale: `${0.9 + 0.1 * inB}`, transformOrigin: "0 100%", font: `400 74px/1 ${SERIF}`, letterSpacing: "-0.02em", color: INK }}>chapitre.</div>
+                      <div style={{ position: "absolute", left: 40, top: 136, opacity: cl(inB * 2), scale: `${0.94 + 0.06 * inB}`, transformOrigin: "0 100%", font: `400 74px/1 ${SERIF}`, letterSpacing: "-0.02em", color: INK }}>chapitre.</div>
+                      <PenEllipse p={ez(t, 10.7, 11.5, Easing.bezier(0.35, 0, 0.2, 1))} seed={Math.floor(raw * 12)} />
                     </Page>
                     {/* ombre de la page qui tourne */}
                     <div style={{ position: "absolute", left: 0, top: 0, width: BW * 0.3, height: BH, background: INK, filter: "blur(16px)", opacity: 0.05 * Math.max(Math.sin(Math.PI * flipK(t, 1)), Math.sin(Math.PI * flipK(t, 2)), Math.sin(Math.PI * coverK)) }} />
@@ -246,6 +264,7 @@ export const PlancheBibliotheque: React.FC<{ grain?: boolean; tactile?: boolean 
         {h > 0.5 && <ellipse cx={scr[0]} cy={scr[1] + R} rx={R * (1 - 0.3 * h / 80)} ry={R * 0.2} fill={INK} opacity={0.16 * cl(h / 5)} style={{ filter: "blur(4px)" }} />}
         <path d={d} fill={BROWN} />
       </svg>
+    </AbsoluteFill>
       {grain && (
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, mixBlendMode: "multiply", opacity: 0.5 }}>
           <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={Math.floor(t * 10)} /><feColorMatrix values="0 0 0 0 0.16  0 0 0 0 0.16  0 0 0 0 0.15  0 0 0 0.22 0" /></filter>
