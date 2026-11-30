@@ -190,5 +190,50 @@ const R5: React.FC = () => (
   </AbsoluteFill>
 );
 
-const S = [Cover, R1, R2, R3, R4, R5];
+/* ---------- la bibliothèque : les 4 volumes du site ---------- */
+type Vol = { n: string; lines: string[]; sub: string; spine: string; grid?: boolean };
+const VOLS: Vol[] = [
+  { n: "01", lines: ["COM", "PREN", "DRE."], sub: "Le système, les universités, le diplôme", spine: PAPER, grid: true },
+  { n: "02", lines: ["L’", "IM", "AT."], sub: "Format, programme, jour J", spine: "#22398C" },
+  { n: "03", lines: ["SUR", "PLA", "CE."], sub: "La vie d’étudiant·e en Italie", spine: INK },
+  { n: "04", lines: ["MÉDE", "CINE", "OU", "RIEN."], sub: "Reprendre, tenir, y arriver", spine: BROWN },
+];
+const MONO_S = (size: number, extra: React.CSSProperties = {}): React.CSSProperties => ({ font: `400 ${size}px/1.35 ${MONO}`, letterSpacing: "0.14em", color: INK, ...extra });
+const Book: React.FC<{ v: Vol; x: number; y: number; rot: number }> = ({ v, x, y, rot }) => {
+  const w = 420, h = 590, fs = v.lines.length > 3 ? 96 : 132;
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, transform: `rotate(${rot}deg)` }}>
+      <div style={{ position: "absolute", left: 16, top: 16, width: w, height: h, background: INK }} />
+      <div style={{ position: "absolute", inset: 0, background: "#FBFAF7", border: `2px solid ${INK}` }} />
+      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 50, background: v.spine, borderRight: `2px solid ${INK}`, ...(v.grid ? { backgroundImage: "linear-gradient(rgba(42,42,39,.28) 1px, transparent 1px), linear-gradient(90deg, rgba(42,42,39,.28) 1px, transparent 1px)", backgroundSize: "11px 11px" } : {}) }}>
+        <div style={{ position: "absolute", left: 16, top: 250, transform: "rotate(-90deg)", transformOrigin: "0 0", whiteSpace: "nowrap", ...MONO_S(13, { color: v.grid ? INK : PAPER, letterSpacing: "0.22em", background: v.grid ? "#FBFAF7" : "transparent", padding: "0 5px" }) }}>PLAN M. // VOL. {v.n}</div>
+        <div style={{ position: "absolute", left: 24, top: 430, width: 1.5, height: 90, background: v.grid ? INK : PAPER, opacity: 0.6 }} />
+      </div>
+      <div style={{ position: "absolute", left: 72, top: 26, ...MONO_S(14) }}>PLAN M.<br /><span style={{ fontSize: 10, color: MUTED }}>MÉDECINE EN ITALIE</span></div>
+      <div style={{ position: "absolute", right: 22, top: 28, background: INK, color: PAPER, padding: "7px 10px", ...MONO_S(13, { color: PAPER }) }}>VOL. {v.n}</div>
+      <div style={{ position: "absolute", left: 70, top: 92, font: `400 ${fs}px/0.86 ${SERIF}`, color: INK, transform: "scaleX(0.84)", transformOrigin: "0 0", letterSpacing: "-0.02em" }}>{v.lines.map((l, i) => <div key={i}>{l}</div>)}</div>
+      <div style={{ position: "absolute", left: 72, top: 92 + fs * 0.86 * v.lines.length + 22, width: 36, height: 6, background: INK }} />
+      <div style={{ position: "absolute", left: 72, top: 92 + fs * 0.86 * v.lines.length + 42, width: 310, font: `400 21px/1.25 ${SERIF}`, color: INK }}>{v.sub}</div>
+      <div style={{ position: "absolute", left: 72, right: 24, top: h - 78, height: 1.5, background: INK }} />
+      <div style={{ position: "absolute", left: 72, top: h - 68, ...MONO_S(12) }}>BIBLIOTHÈQUE<br /><span style={{ color: MUTED }}>ÉDITION 2026-2027</span></div>
+      <div style={{ position: "absolute", right: 26, top: h - 58, width: 14, height: 14, background: v.grid ? "none" : v.spine, border: v.grid ? `1.5px solid ${INK}` : "none" }} />
+    </div>
+  );
+};
+const Bibli: React.FC = () => (
+  <AbsoluteFill><Grid />
+    <Book v={VOLS[0]} x={70} y={50} rot={-4} />
+    <Book v={VOLS[1]} x={570} y={80} rot={3} />
+    <Book v={VOLS[2]} x={80} y={820} rot={3} />
+    <Book v={VOLS[3]} x={580} y={790} rot={-3} />
+    <div style={{ position: "absolute", left: 0, right: 0, top: 560, height: 300, background: BROWN, transform: "rotate(-2deg)", transformOrigin: "50% 50%", boxShadow: "0 18px 26px -16px rgba(42,42,39,.5)" }}>
+      <div style={{ position: "absolute", left: 90, top: 34, font: `400 108px/1 ${SERIF}`, letterSpacing: "-0.02em", color: PAPER, whiteSpace: "nowrap" }}>Bibliothèque</div>
+      <div style={{ position: "absolute", left: 92, top: 150, font: `400 62px/1 ${SERIF}`, letterSpacing: "-0.01em", color: PAPER, whiteSpace: "nowrap" }}>d’infos gratuites<Dot size={62} /></div>
+      <div style={{ position: "absolute", left: 94, top: 232, font: `600 42px/1 ${SANS}`, color: MINT }}>sur medecineourien.com</div>
+    </div>
+    <Grain />
+  </AbsoluteFill>
+);
+
+const S = [Cover, R1, R2, R3, R4, R5, Bibli];
 export const CinqRaisons: React.FC<{ i: number; link?: "none" | "dos" | "chapitre" | "action" }> = ({ i, link = "none" }) => { LINK = link; const C = S[i]; return <C />; };
