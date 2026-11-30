@@ -9,7 +9,7 @@ const FPS = 30;
 const INK = "#2A2A27", PAPER = "#FDFCFB", MINT = "#BFE0D6", PEN = "#22398C", BROWN = "#3B1F1A";
 const TAU = Math.PI * 2;
 const R = 30; // goutte : 60 px à l'écran, quelle que soit l'échelle
-export const CARTE_DURATION = 13 * FPS;
+export const CARTE_DURATION = 14 * FPS;
 const cl = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const SMOOTH = Easing.bezier(0.45, 0, 0.15, 1);
 const ez = (t: number, a: number, b: number, e = SMOOTH) => e(cl((t - a) / (b - a)));
@@ -19,25 +19,25 @@ const ROUTE_RO = [F, [(F[0] + RO[0]) / 2, Math.min(F[1], RO[1]) - 260], RO];
 const ROUTE_IT = [F, [(F[0] + I[0]) / 2 + 60, (F[1] + I[1]) / 2 - 220], I];
 const bez = (P: number[][], u: number) => [0, 1].map((k) => (1 - u) ** 2 * P[0][k] + 2 * u * (1 - u) * P[1][k] + u * u * P[2][k]);
 
-/* progression sur chaque trajet */
+/* le trait part seul ; la goutte ne suit que vers la destination validée */
 const MOVE = Easing.bezier(0.5, 0, 0.3, 1);
-const pRo = (t: number) => (t < 5.5 ? 0.62 * ez(t, 2.2, 4.0, MOVE) : 0.62 * (1 - ez(t, 5.5, 6.3, MOVE)));
-const pIt = (t: number) => ez(t, 6.6, 9.0, MOVE);
-function pos(t: number) {
-  if (t < 6.4) return bez(ROUTE_RO, pRo(t));
-  return bez(ROUTE_IT, pIt(t));
-}
+const lineRo = (t: number) => (t < 5.8 ? ez(t, 2.8, 4.4, MOVE) : 1 - ez(t, 5.8, 6.6, MOVE)); // aller-retour
+const lineIt = (t: number) => ez(t, 7.0, 8.6, MOVE);
+const lineItTail = (t: number) => ez(t, 11.4, 12.0, MOVE); // le trait s'efface à l'arrivée
+const pDrop = (t: number) => ez(t, 9.5, 11.3, MOVE);
+const pos = (t: number) => bez(ROUTE_IT, pDrop(t));
+const BIGQ = [4.4, 5.9];
 const jumpH = (t: number) => {
-  for (const [t0, T, H] of [[10.3, 0.5, 70], [10.95, 0.38, 40]]) { const u = (t - t0) / T; if (u > 0 && u < 1) return 4 * H * u * (1 - u); }
+  for (const [t0, T, H] of [[12.1, 0.5, 70], [12.75, 0.38, 40]]) { const u = (t - t0) / T; if (u > 0 && u < 1) return 4 * H * u * (1 - u); }
   return 0;
 };
 
 /* caméra : (temps, centre x, centre y, échelle) */
 const KEYS: [number, number, number, number][] = [
   [0, F[0], F[1], 0.9], [1.4, F[0], F[1], 0.9],
-  [2.8, (F[0] + RO[0]) / 2, 680, 0.5], [6.4, (F[0] + RO[0]) / 2, 680, 0.5],
-  [8.4, (F[0] + I[0]) / 2, (F[1] + I[1]) / 2, 0.75],
-  [10.0, I[0], I[1], 0.95], [13, I[0], I[1], 0.95],
+  [2.8, (F[0] + RO[0]) / 2, 680, 0.5], [6.6, (F[0] + RO[0]) / 2, 680, 0.5],
+  [8.0, (F[0] + I[0]) / 2, (F[1] + I[1]) / 2, 0.75], [9.5, (F[0] + I[0]) / 2, (F[1] + I[1]) / 2, 0.75],
+  [11.8, I[0], I[1], 0.95], [14, I[0], I[1], 0.95],
 ];
 function cam(t: number) {
   let i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
@@ -46,10 +46,10 @@ function cam(t: number) {
   return { x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k, s: Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * k) };
 }
 
-const routeD = (P: number[][], u: number) => {
-  if (u <= 0.001) return "";
-  const n = Math.max(2, Math.ceil(64 * u));
-  return Array.from({ length: n + 1 }, (_, i) => bez(P, (u * i) / n)).map((q, i) => `${i ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(" ");
+const routeD = (P: number[][], u: number, u0 = 0) => {
+  if (u - u0 <= 0.001) return "";
+  const n = Math.max(2, Math.ceil(64 * (u - u0)));
+  return Array.from({ length: n + 1 }, (_, i) => bez(P, u0 + ((u - u0) * i) / n)).map((q, i) => `${i ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(" ");
 };
 
 export const PlancheCarte: React.FC = () => {
@@ -57,8 +57,8 @@ export const PlancheCarte: React.FC = () => {
   const c = cam(t);
   const sw = (px: number) => px / c.s;
   const toScreen = (q: number[]) => [(q[0] - c.x) * c.s + 540, (q[1] - c.y) * c.s + 960];
-  const roK = Math.min(ez(t, 2.4, 3.2), 1 - ez(t, 5.6, 6.4));
-  const itK = ez(t, 9.0, 9.9);
+  const roK = Math.min(ez(t, 3.8, 4.5), 1 - ez(t, 5.9, 6.6));
+  const itK = ez(t, 8.6, 9.3);
   const fade = 1 - 0.72 * itK; // le reste s'efface
   // goutte
   const dt = 1 / 120;
@@ -66,11 +66,12 @@ export const PlancheCarte: React.FC = () => {
   const h = jumpH(t);
   const vy = -(jumpH(t + dt) - jumpH(t - dt)) / (2 * dt);
   const appear = Easing.bezier(0.2, 0.9, 0.25, 1.2)(cl((t - 0.3) / 0.4));
-  const d = dropD({ t, cx: p[0], cy: p[1], R: R * Math.max(0.01, appear), vx: (b[0] - a[0]) / (2 * dt), vy: (b[1] - a[1]) / (2 * dt) + vy, h, lands: [0.7, 9.0, 10.8, 11.33], brakes: [4.0, 6.3] });
+  const d = dropD({ t, cx: p[0], cy: p[1], R: R * Math.max(0.01, appear), vx: (b[0] - a[0]) / (2 * dt), vy: (b[1] - a[1]) / (2 * dt) + vy, h, lands: [0.7, 12.6, 13.13], brakes: [11.3] });
   // « ? » pendant l'hésitation
-  const q = t > 4.1 && t < 5.5 ? { pop: Easing.bezier(0.2, 0.9, 0.25, 1.2)(cl((t - 4.1) / 0.3)), out: 1 - cl((t - 5.2) / 0.3) } : null;
+  const q = t > BIGQ[0] && t < BIGQ[1] ? { pop: Easing.bezier(0.2, 0.9, 0.25, 1.2)(cl((t - BIGQ[0]) / 0.35)), out: 1 - cl((t - BIGQ[1] + 0.35) / 0.35) } : null;
+  const ro = toScreen(RO);
   // ondes de joie (discrètes)
-  const joy = [10.35, 11.0].map((t0) => (t - t0) / 0.6).find((u) => u >= 0 && u < 1);
+  const joy = [12.15, 12.8].map((t0) => (t - t0) / 0.6).find((u) => u >= 0 && u < 1);
   return (
     <AbsoluteFill style={{ background: PAPER }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
@@ -89,8 +90,8 @@ export const PlancheCarte: React.FC = () => {
           <path d={EU.borders} fill="none" stroke={INK} strokeOpacity={0.35 * fade} strokeWidth={sw(1.5)} strokeLinejoin="round" />
           <path d={EU.land} fill="none" stroke={INK} strokeOpacity={fade} strokeWidth={sw(2.6)} strokeLinejoin="round" />
           <path d={EU.italy} fill="none" stroke={INK} strokeOpacity={itK} strokeWidth={sw(2.6)} strokeLinejoin="round" />
-          <path d={routeD(ROUTE_RO, t < 6.4 ? pRo(t) : 0)} fill="none" stroke={PEN} strokeWidth={sw(6)} strokeLinecap="round" />
-          <path d={routeD(ROUTE_IT, pIt(t))} fill="none" stroke={PEN} strokeWidth={sw(6)} strokeLinecap="round" />
+          <path d={routeD(ROUTE_RO, lineRo(t))} fill="none" stroke={PEN} strokeWidth={sw(6)} strokeLinecap="round" />
+          <path d={routeD(ROUTE_IT, lineIt(t), lineItTail(t))} fill="none" stroke={PEN} strokeWidth={sw(6)} strokeLinecap="round" />
         </g>
         {h > 0.5 && <ellipse cx={p[0]} cy={p[1] + R} rx={R * (1 - 0.3 * h / 70)} ry={R * 0.2} fill={INK} opacity={0.16 * cl(h / 5)} style={{ filter: "blur(4px)" }} />}
         <path d={d} fill={BROWN} />
@@ -100,7 +101,7 @@ export const PlancheCarte: React.FC = () => {
             return <line key={deg} x1={p[0] + Math.cos(an) * r0} y1={cy + Math.sin(an) * r0} x2={p[0] + Math.cos(an) * (r0 + len)} y2={cy + Math.sin(an) * (r0 + len)} />; })}</g>;
         })()}
       </svg>
-      {q && <div style={{ position: "absolute", left: p[0] - 20, top: p[1] - 130, font: `400 76px/1 ${HAND}`, color: PEN, opacity: q.out, scale: `${0.6 + 0.4 * q.pop}`, rotate: `${6 * Math.sin(t * 3)}deg`, transformOrigin: "50% 100%" }}>?</div>}
+      {q && <div style={{ position: "absolute", left: ro[0], top: ro[1], translate: "-50% -58%", font: `400 240px/1 ${HAND}`, color: PEN, opacity: q.out, scale: `${0.5 + 0.5 * q.pop}`, rotate: `${4 * Math.sin(t * 2.4)}deg`, transformOrigin: "50% 100%" }}>?</div>}
     </AbsoluteFill>
   );
 };
