@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { HAND, SANS, SERIF } from "../fonts";
+import { HAND, MONO, SANS, SERIF } from "../fonts";
 import EU from "../europe2.json";
 import { dropD } from "../drop";
 
@@ -9,13 +9,20 @@ import { dropD } from "../drop";
    (fibres, marge, ombre douce), une note Gochi Hand bleue, surligneur vert de bloc, grain. 1080 × 1440. */
 const INK = "#2A2A27", PAPER = "#FDFCFB", BROWN = "#3B1F1A", BLUE = "#22398C", MINT = "#BFE0D6", MINT_D = "#A9D2C5", SHEET = "#F4F2EC", MUTED = "#7C7A73";
 const W = 1080, H = 1440;
+let LINK: "none" | "dos" | "chapitre" | "action" = "none";
 const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /* ---------- matière ---------- */
 const Grid: React.FC<{ dark?: boolean }> = ({ dark }) => (
   <AbsoluteFill style={{ background: dark ? BROWN : PAPER, backgroundImage: `linear-gradient(rgba(${dark ? "253,252,251,.04" : "42,42,39,.045"}) 1px, transparent 1px), linear-gradient(90deg, rgba(${dark ? "253,252,251,.04" : "42,42,39,.045"}) 1px, transparent 1px), linear-gradient(rgba(${dark ? "253,252,251,.08" : "42,42,39,.09"}) 1px, transparent 1px), linear-gradient(90deg, rgba(${dark ? "253,252,251,.08" : "42,42,39,.09"}) 1px, transparent 1px)`, backgroundSize: "30px 30px, 30px 30px, 270px 270px, 270px 270px", backgroundPosition: "-1px -1px" }} />
 );
-const Grain: React.FC = () => <svg width={W} height={H} style={{ position: "absolute", inset: 0, mixBlendMode: "multiply", pointerEvents: "none" }}><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves={2} seed={4} /><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.2  0 0 0 0 0.18  0 0 0 0.08 0" /></filter><rect width={W} height={H} filter="url(#grain)" /></svg>;
+const Spine: React.FC = () => LINK !== "dos" ? null : (
+  <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 46, background: PAPER, borderRight: `3px solid ${INK}`, backgroundImage: "linear-gradient(rgba(42,42,39,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(42,42,39,.3) 1px, transparent 1px)", backgroundSize: "11px 11px" }}>
+    <div style={{ position: "absolute", left: 12, top: 760, transform: "rotate(-90deg)", transformOrigin: "0 0", whiteSpace: "nowrap", font: `400 16px/1 ${MONO}`, letterSpacing: "0.22em", color: INK, background: PAPER, padding: "3px 10px" }}>PLAN M. // VOL. 01 · COMPRENDRE</div>
+  </div>
+);
+const GrainOnly: React.FC = () => <svg width={W} height={H} style={{ position: "absolute", inset: 0, mixBlendMode: "multiply", pointerEvents: "none" }}><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves={2} seed={4} /><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.2  0 0 0 0 0.18  0 0 0 0.08 0" /></filter><rect width={W} height={H} filter="url(#grain)" /></svg>;
+const Grain: React.FC = () => <><Spine /><GrainOnly /></>;
 const Outline: React.FC<{ children: React.ReactNode; w: number; color?: string }> = ({ children, w, color = INK }) => <span style={{ color: "transparent", WebkitTextStroke: `${w}px ${color}` }}>{children}</span>;
 const Mark: React.FC<{ children: React.ReactNode; rot?: number }> = ({ children, rot = -1.2 }) => (
   <span style={{ position: "relative", display: "inline-block" }}>
@@ -102,7 +109,7 @@ const Dot: React.FC<{ size: number; sign?: "?" | "joy" }> = ({ size, sign }) => 
 /* ---------- mise en page d'une raison : l'info d'abord ---------- */
 const Reason: React.FC<{ n: number; title: React.ReactNode; size?: number; lines?: number; text: React.ReactNode; note: string; noteY: number; next?: string; children?: React.ReactNode }> = ({ n, title, size = 158, lines = 4, text, note, noteY, next, children }) => (
   <AbsoluteFill><Grid />
-    <div style={{ position: "absolute", left: 90, top: 96, font: `400 52px/1 ${SERIF}`, color: INK }}>{n}<span style={{ color: MUTED }}> / 5</span></div>
+    {LINK === "chapitre" ? <><div style={{ position: "absolute", left: 90, top: 104, font: `600 34px/1 ${SANS}`, color: INK }}>Vol. 1 · Comprendre</div><div style={{ position: "absolute", right: 90, top: 96, font: `400 52px/1 ${SERIF}`, color: INK }}>{n}<span style={{ color: MUTED }}> / 5</span></div></> : <div style={{ position: "absolute", left: 90, top: 96, font: `400 52px/1 ${SERIF}`, color: INK }}>{n}<span style={{ color: MUTED }}> / 5</span></div>}
     <div style={{ position: "absolute", left: 84, top: 210, font: `400 ${size}px/0.92 ${SERIF}`, letterSpacing: "-0.035em", color: INK, width: 940 }}>{title}</div>
     <div style={{ position: "absolute", left: 90, top: 210 + size * 0.92 * lines + 60, font: `400 44px/1.4 ${SANS}`, color: INK, width: 880 }}>{text}</div>
     <Hand x={90} y={1110} size={60}>{note}</Hand>
@@ -161,17 +168,27 @@ const R4: React.FC = () => (
 );
 const R5: React.FC = () => (
   <AbsoluteFill><Grid />
-    <div style={{ position: "absolute", left: 90, top: 96, font: `400 52px/1 ${SERIF}`, color: INK }}>5<span style={{ color: MUTED }}> / 5</span></div>
+    {LINK === "chapitre" ? <><div style={{ position: "absolute", left: 90, top: 104, font: `600 34px/1 ${SANS}`, color: INK }}>Vol. 1 · Comprendre</div><div style={{ position: "absolute", right: 90, top: 96, font: `400 52px/1 ${SERIF}`, color: INK }}>5<span style={{ color: MUTED }}> / 5</span></div></> : <div style={{ position: "absolute", left: 90, top: 96, font: `400 52px/1 ${SERIF}`, color: INK }}>5<span style={{ color: MUTED }}> / 5</span></div>}
     <div style={{ position: "absolute", left: 84, top: 210, font: `400 172px/0.92 ${SERIF}`, letterSpacing: "-0.035em", color: INK }}>Un concours<br /><Mark>unique<Dot size={172} sign="joy" /></Mark></div>
     <div style={{ position: "absolute", left: 90, top: 590, font: `400 44px/1.4 ${SANS}`, color: INK, width: 880 }}>L’IMAT, <b style={{ fontWeight: 700 }}>une fois par an</b>.<br />La date 2027 sera fixée par décret.</div>
     <Hand x={90} y={790} size={60}>c’est pas trop tard !</Hand>
     <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 520, background: BROWN }}>
-      <div style={{ position: "absolute", left: 90, top: 90, font: `600 40px/1.2 ${SANS}`, color: MINT }}>Par où commencer ?</div>
-      <div style={{ position: "absolute", left: 86, top: 160, font: `400 104px/1 ${SERIF}`, letterSpacing: "-0.02em", color: PAPER }}>Toutes les infos sur<br />medecineourien.com</div>
+      {LINK === "chapitre" ? <>
+        <div style={{ position: "absolute", left: 90, top: 80, font: `600 40px/1.2 ${SANS}`, color: MINT }}>La suite : Vol. 1, chapitre 1.1</div>
+        <div style={{ position: "absolute", left: 86, top: 145, font: `400 120px/1 ${SERIF}`, letterSpacing: "-0.02em", color: PAPER }}>Pourquoi l’Italie</div>
+        <div style={{ position: "absolute", left: 90, top: 310, font: `600 52px/1 ${SANS}`, color: PAPER }}>sur medecineourien.com</div>
+      </> : LINK === "action" ? <>
+        <div style={{ position: "absolute", left: 90, top: 80, font: `600 40px/1.2 ${SANS}`, color: MINT }}>La bibliothèque est gratuite</div>
+        <div style={{ position: "absolute", left: 86, top: 145, font: `400 120px/1 ${SERIF}`, letterSpacing: "-0.02em", color: PAPER }}>Lis le Vol. 1</div>
+        <div style={{ position: "absolute", left: 90, top: 310, font: `600 52px/1 ${SANS}`, color: PAPER }}>en entier sur medecineourien.com</div>
+      </> : <>
+        <div style={{ position: "absolute", left: 90, top: 90, font: `600 40px/1.2 ${SANS}`, color: MINT }}>Par où commencer ?</div>
+        <div style={{ position: "absolute", left: 86, top: 160, font: `400 104px/1 ${SERIF}`, letterSpacing: "-0.02em", color: PAPER }}>Toutes les infos sur<br />medecineourien.com</div>
+      </>}
     </div>
     <Grain />
   </AbsoluteFill>
 );
 
 const S = [Cover, R1, R2, R3, R4, R5];
-export const CinqRaisons: React.FC<{ i: number }> = ({ i }) => { const C = S[i]; return <C />; };
+export const CinqRaisons: React.FC<{ i: number; link?: "none" | "dos" | "chapitre" | "action" }> = ({ i, link = "none" }) => { LINK = link; const C = S[i]; return <C />; };
