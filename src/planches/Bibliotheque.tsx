@@ -4,22 +4,25 @@ import { SANS, SERIF } from "../fonts";
 import EU from "../europe2.json";
 import { dropD } from "../drop";
 
-/* Planche — la bibliothèque (les quatre volumes du site, sans numéros ni monospace).
-   On plonge dans l'Italie ; ce vert était le surligneur derrière le volume choisi (ici le 04).
-   Le livre sort, se tourne, s'ouvre : « Un nouveau chapitre. » 1080 × 1920. */
+/* Planche — la bibliothèque, version « naturelle » :
+   caméra qui dérive, départs décalés, livre en volume (3D CSS) qui sort en arc et pivote,
+   pages qui tournent en perspective et se courbent, arrivées longues. 1080 × 1920. */
 const FPS = 30;
-const INK = "#2A2A27", PAPER = "#FDFCFB", MINT = "#BFE0D6", BROWN = "#3B1F1A", PEN = "#22398C";
+const INK = "#2A2A27", PAPER = "#FDFCFB", MINT = "#BFE0D6", BROWN = "#3B1F1A", PEN = "#22398C", EDGE = "#EFEDE8";
 const R = 30;
-export const BIBLIO_DURATION = Math.round(10.5 * FPS);
+export const BIBLIO_DURATION = 11 * FPS;
 const cl = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+const OUT = Easing.bezier(0.16, 1, 0.3, 1); // arrivée longue
 const SMOOTH = Easing.bezier(0.45, 0, 0.15, 1);
+const POP = Easing.bezier(0.2, 0.9, 0.25, 1.15);
 const ez = (t: number, a: number, b: number, e = SMOOTH) => e(cl((t - a) / (b - a)));
 const logLerp = (a: number, b: number, k: number) => Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * k);
+const bump = (t: number, a: number, b: number) => Math.sin(Math.PI * cl((t - a) / (b - a)));
 const SWITCH = 2.4;
 const I = EU.centers.italy as number[];
 
-/* ---- l'étagère des quatre volumes ---- */
+/* ---- étagère ---- */
 const SHELF_Y = 1260, SW = 110, SH = 520, GAP = 18;
 const X0 = 540 - (4 * SW + 3 * GAP) / 2;
 const VOLS = [
@@ -30,92 +33,108 @@ const VOLS = [
 ];
 const CHOSEN = 3;
 const spineX = (i: number) => X0 + i * (SW + GAP);
-const HL = { x: spineX(CHOSEN) - 22, y: SHELF_Y - SH - 22, w: SW + 44, h: SH + 22 }; // surligneur
+const HL = { x: spineX(CHOSEN) - 22, y: SHELF_Y - SH - 22, w: SW + 44, h: SH + 22 };
 const HLC = [HL.x + HL.w / 2, HL.y + HL.h / 2];
-/* le livre choisi : du dos (sur l'étagère) à la couverture (devant) */
-const COVER = { x: 540, y: 660, w: 420, h: 600 };
-function bookRect(t: number) {
-  const k = ez(t, 4.6, 5.7);
-  return { k, x: lerp(spineX(CHOSEN), COVER.x, k), y: lerp(SHELF_Y - SH, COVER.y, k), w: lerp(SW, COVER.w, k), h: lerp(SH, COVER.h, k) };
-}
-/* caméra */
-const KEYS: [number, number, number, number][] = [[SWITCH, HLC[0], HLC[1], 7.2], [SWITCH + 0.2, HLC[0], HLC[1], 7.2], [4.4, 540, 960, 1], [10.5, 540, 960, 1]];
-function cam(t: number) {
-  let i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
-  const [t0, x0, y0, s0] = KEYS[i], [t1, x1, y1, s1] = KEYS[i + 1];
-  const k = SMOOTH(cl((t - t0) / (t1 - t0)));
-  return { x: lerp(x0, x1, k), y: lerp(y0, y1, k), s: logLerp(s0, s1, k) };
-}
-const FLIPS = [[6.0, 0.8], [7.1, 0.65], [8.0, 0.65]];
-const flipK = (t: number, i: number) => Easing.bezier(0.4, 0, 0.2, 1)(cl((t - FLIPS[i][0]) / FLIPS[i][1]));
-const hopH = (t: number) => { for (const [t0] of FLIPS.slice(1)) { const u = (t - t0 + 0.05) / 0.5; if (u > 0 && u < 1) return 90 * 4 * u * (1 - u); } return 0; };
-
-/* cascade avec léger rebond */
-const POP = Easing.bezier(0.2, 0.9, 0.25, 1.15);
 const grow = (t: number, i: number) => POP(cl((t - (3.55 + i * 0.12)) / 0.35));
-const GridFill: React.FC<{ x: number; y: number; w: number; h: number; step: number; sw: number }> = ({ x, y, w, h, step, sw }) => {
-  const lines: React.ReactNode[] = [];
-  for (let gx = x + step; gx < x + w; gx += step) lines.push(<line key={`x${gx}`} x1={gx} y1={y} x2={gx} y2={y + h} />);
-  for (let gy = y + step; gy < y + h; gy += step) lines.push(<line key={`y${gy}`} x1={x} y1={gy} x2={x + w} y2={gy} />);
-  return <g stroke={INK} strokeOpacity={0.12} strokeWidth={sw}>{lines}</g>;
-};
 
-const Spine: React.FC<{ i: number; x: number; y: number; w: number; h: number; o?: number }> = ({ i, x, y, w, h, o = 1 }) => {
+/* ---- le livre en volume ---- */
+const BW = 364, BH = 520, BT = 110; // couverture, hauteur, épaisseur (= largeur du dos)
+const END = [750, 960]; // centre du livre devant nous (dos à x = 540 une fois mis à l'échelle)
+const END_S = 600 / BH;
+function book(t: number) {
+  const tip = bump(t, 4.6, 5.25); // il bascule d'abord hors de l'étagère
+  const u = ez(t, 4.95, 6.2, OUT);
+  const v = ez(t, 5.0, 6.35, OUT); // la rotation suit, un peu en retard
+  const start = [spineX(CHOSEN) + SW / 2, SHELF_Y - SH / 2];
+  const ctrl = [start[0] + 40, start[1] - 260];
+  const x = (1 - u) ** 2 * start[0] + 2 * u * (1 - u) * ctrl[0] + u * u * END[0];
+  const y = (1 - u) ** 2 * start[1] + 2 * u * (1 - u) * ctrl[1] + u * u * END[1];
+  const settle = t > 6.2 ? Math.exp(-(t - 6.2) * 5) * Math.sin((t - 6.2) * 14) : 0;
+  return { u, x, y, z: 260 * Math.sin(Math.PI * u) * (1 - u * 0.3), ry: 90 * (1 - v), rx: -9 * tip + 1.5 * settle, rz: -4 * bump(t, 5.0, 6.0) + 1.2 * settle, s: lerp(1, END_S, u) };
+}
+/* caméra : recul, puis dérive lente et légère approche */
+const KEYS: [number, number, number, number][] = [[SWITCH, HLC[0], HLC[1], 7.2], [SWITCH + 0.15, HLC[0], HLC[1], 7.2], [4.3, 540, 980, 1]];
+function cam(t: number) {
+  const k = OUT(cl((t - KEYS[1][0]) / (KEYS[2][0] - KEYS[1][0])));
+  const base = t < KEYS[1][0] ? { x: KEYS[0][1], y: KEYS[0][2], s: KEYS[0][3] } : { x: lerp(KEYS[1][1], KEYS[2][1], k), y: lerp(KEYS[1][2], KEYS[2][2], k), s: logLerp(KEYS[1][3], KEYS[2][3], k) };
+  const drift = cl((t - SWITCH) / 1.5);
+  const push = 1 + 0.06 * ez(t, 6.0, 11, Easing.linear);
+  return { x: base.x + drift * (7 * Math.sin(0.55 * t) + (960 - 980) * ez(t, 6, 9)), y: base.y + drift * 5 * Math.sin(0.4 * t + 1) + (960 - 980) * ez(t, 6, 9) * 0, s: base.s * push * (1 + 0.006 * drift * Math.sin(0.3 * t)) };
+}
+/* pages : départs qui se chevauchent, montée vive, pose lente */
+const TURN = Easing.bezier(0.3, 0, 0.12, 1);
+const FLIPS = [[6.35, 0.95], [7.45, 0.8], [8.2, 0.8]];
+const flipK = (t: number, i: number) => TURN(cl((t - FLIPS[i][0]) / FLIPS[i][1]));
+const hopH = (t: number) => { for (const [t0] of FLIPS.slice(1)) { const u = (t - t0 + 0.05) / 0.5; if (u > 0 && u < 1) return 80 * 4 * u * (1 - u); } return 0; };
+
+/* ---- éléments ---- */
+const gridBg = (step: number, w: number) => ({ backgroundImage: `linear-gradient(rgba(42,42,39,.12) ${w}px, transparent ${w}px), linear-gradient(90deg, rgba(42,42,39,.12) ${w}px, transparent ${w}px)`, backgroundSize: `${step}px ${step}px` });
+const SpineFace: React.FC<{ i: number; style?: React.CSSProperties }> = ({ i, style }) => {
   const v = VOLS[i];
   return (
-    <g>
-      <rect x={x} y={y} width={w} height={h} fill={v.bg} />
-      {v.grid && <><GridFill x={x} y={y} w={w} h={h} step={14} sw={1} /><rect x={x} y={y} width={w} height={h} fill="none" stroke={INK} strokeWidth={2} /></>}
-      <text transform={`translate(${x + w / 2 + 14} ${y + h / 2}) rotate(-90)`} textAnchor="middle" fontFamily={SERIF} fontSize={40} fill={v.fg} opacity={o}>{v.title}</text>
-    </g>
+    <div style={{ position: "absolute", width: SW, height: SH, background: v.bg, ...(v.grid ? { ...gridBg(14, 1), boxShadow: `inset 0 0 0 2px ${INK}` } : {}), ...style }}>
+      <div style={{ position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%) rotate(-90deg)", whiteSpace: "nowrap", font: `400 40px/1 ${SERIF}`, color: v.fg }}>{v.title}</div>
+    </div>
   );
 };
-
-/* page qui tourne autour du dos (x = COVER.x) */
-const Leaf: React.FC<{ k: number; fill: string; back: string }> = ({ k, fill, back }) => {
-  const sx = Math.cos(Math.PI * k), w = COVER.w * Math.abs(sx), right = sx >= 0;
-  return <rect x={right ? COVER.x : COVER.x - w} y={COVER.y} width={Math.max(0.5, w)} height={COVER.h} fill={right ? fill : back} stroke={INK} strokeOpacity={0.14} strokeWidth={1.5} />;
-};
-
-const CoverFace: React.FC<{ x: number; y: number; w: number; h: number; o: number }> = ({ x, y, w, h, o }) => {
-  const sc = w / COVER.w;
+const CoverArt: React.FC = () => (
+  <div style={{ position: "absolute", inset: 0, background: PAPER }}>
+    <div style={{ position: "absolute", left: 0, top: 0, width: 26, height: "100%", background: BROWN }} />
+    <div style={{ position: "absolute", left: 54, top: 50, font: `400 82px/0.92 ${SERIF}`, letterSpacing: "-0.02em", color: INK }}>MÉDE<br />CINE<br />OU<br />RIEN.</div>
+    <div style={{ position: "absolute", left: 56, top: 400, width: 46, height: 7, background: INK }} />
+    <div style={{ position: "absolute", left: 56, top: 428, font: `500 21px/1.2 ${SANS}`, color: INK }}>Reprendre, tenir, y arriver</div>
+  </div>
+);
+/* une feuille qui tourne autour du bord gauche, en deux moitiés pour se courber */
+const Leaf: React.FC<{ k: number; front: React.ReactNode; back: React.ReactNode; z: number }> = ({ k, front, back, z }) => {
+  const a = -180 * k;
+  const bend = -28 * Math.sin(Math.PI * k); // la moitié libre traîne : la page se courbe
+  const half = BW / 2;
+  const face = (node: React.ReactNode, offset: number, isBack: boolean) => (
+    <div style={{ position: "absolute", inset: 0, overflow: "hidden", backfaceVisibility: "hidden", transform: isBack ? "rotateY(180deg)" : undefined }}>
+      <div style={{ position: "absolute", left: isBack ? -(BW - half - offset) : -offset, top: 0, width: BW, height: BH }}>{node}</div>
+    </div>
+  );
   return (
-    <g transform={`translate(${x} ${y}) scale(${sc} ${h / COVER.h})`} opacity={o}>
-      <rect x={0} y={0} width={COVER.w} height={COVER.h} fill={PAPER} stroke={INK} strokeOpacity={0.14} strokeWidth={1.5} />
-      <rect x={0} y={0} width={30} height={COVER.h} fill={BROWN} />
-      {["MÉDE", "CINE", "OU", "RIEN."].map((l, j) => <text key={l} x={62} y={150 + j * 84} fontFamily={SERIF} fontSize={96} letterSpacing={-2} fill={INK}>{l}</text>)}
-      <rect x={64} y={470} width={52} height={8} fill={INK} />
-      <text x={64} y={520} fontFamily={SANS} fontWeight={500} fontSize={24} fill={INK}>Reprendre, tenir, y arriver</text>
-    </g>
+    <div style={{ position: "absolute", left: -BW / 2, top: -BH / 2, width: half, height: BH, transformStyle: "preserve-3d", transformOrigin: "0 50%", transform: `translateZ(${z}px) rotateY(${a}deg)` }}>
+      {face(front, 0, false)}{face(back, 0, true)}
+      <div style={{ position: "absolute", left: half, top: 0, width: BW - half, height: BH, transformStyle: "preserve-3d", transformOrigin: "0 50%", transform: `rotateY(${bend}deg)` }}>
+        {face(front, half, false)}{face(back, half, true)}
+      </div>
+    </div>
   );
 };
+const Page: React.FC<{ children?: React.ReactNode }> = ({ children }) => <div style={{ position: "absolute", inset: 0, background: PAPER, boxShadow: "inset 0 0 0 1.5px rgba(42,42,39,.12)" }}>{children}</div>;
 
-export const PlancheBibliotheque: React.FC = () => {
+export const PlancheBibliotheque: React.FC<{ grain?: boolean }> = ({ grain }) => {
   const t = useCurrentFrame() / FPS;
   const lib = t >= SWITCH;
   const mk = ez(t, 0.2, SWITCH, Easing.bezier(0.5, 0, 0.9, 0.6));
   const ms = logLerp(0.95, 60, mk);
   const c = cam(t);
-  const b = bookRect(t);
-  const hlK = 1 - ez(t, 4.6, 5.1);
-  const shelfK = ez(t, 3.3, 3.8);
-  const dim = 1 - 0.75 * ez(t, 4.6, 5.4); // les autres volumes pâlissent
-  const textK = ez(t, 8.75, 9.3, Easing.bezier(0.2, 0.9, 0.25, 1.1));
-  const opened = t >= FLIPS[0][0];
-  // goutte : au centre pendant la plongée, puis sur le livre
-  // posée sur le haut du livre (brun sur brun serait invisible), puis sur la couverture
-  const sitK = ez(t, SWITCH + 0.1, 4.0);
-  const top = [b.x + b.w / 2, b.y];
-  const dw = b.k > 0 ? [lerp(top[0], b.x + b.w / 2, b.k), lerp(top[1], b.y + b.h * 0.83, b.k)] : [lerp(HLC[0], top[0], sitK), lerp(HLC[1], top[1], sitK)];
-  const lift = R * (b.k > 0 ? 1 - b.k : sitK);
+  const b = book(t);
+  const hlK = 1 - ez(t, 4.7, 5.2);
+  const shelfK = ez(t, 3.3, 3.8, OUT);
+  const dim = 1 - 0.7 * ez(t, 4.9, 5.8);
+  const inA = ez(t, 9.0, 9.5, OUT), inB = POP(cl((t - 9.25) / 0.45));
+  const moving = t >= 4.6;
+  // goutte : posée sur le haut du livre, puis sur la page
+  const sitK = ez(t, SWITCH + 0.1, 4.0, OUT);
+  const bookTop = [b.x, b.y - (BH * b.s) / 2];
+  const onPage = ez(t, 6.0, 6.5, OUT);
+  const dw = !moving ? [lerp(HLC[0], spineX(CHOSEN) + SW / 2, sitK), lerp(HLC[1], SHELF_Y - SH, sitK)] : [lerp(bookTop[0], END[0], onPage), lerp(bookTop[1], END[1] + 210, onPage)];
+  const lift = R * (!moving ? sitK : 1 - onPage);
   const scr = lib ? [(dw[0] - c.x) * c.s + 540, (dw[1] - c.y) * c.s + 960 - lift] : [540, 960];
   const dt = 1 / 120;
   const h = hopH(t), vy = -(hopH(t + dt) - hopH(t - dt)) / (2 * dt);
-  const bA = bookRect(t - dt), bB = bookRect(t + dt);
-  const vx = lib ? ((bB.x + bB.w / 2) - (bA.x + bA.w / 2)) / (2 * dt) : 0;
-  const d = dropD({ t, cx: scr[0], cy: scr[1], R, vx, vy, h, lands: [6.65, 7.55], brakes: [5.7] });
+  const b2 = book(t + dt), b1 = book(t - dt);
+  const vx = moving && t < 6.3 ? ((b2.x - b1.x) / (2 * dt)) * c.s : 0;
+  const d = dropD({ t, cx: scr[0], cy: scr[1], R, vx, vy, h, lands: [6.5, 7.95, 8.7], brakes: [] });
+  // voisins : petite oscillation quand le volume part
+  const wob = (i: number) => (i === 2 ? 2.2 : i === 1 ? 0.8 : 0.3) * Math.exp(-Math.max(0, t - 4.9) * 3.5) * Math.sin(Math.max(0, t - 4.9) * 11) * (t > 4.9 ? 1 : 0);
+  const coverK = flipK(t, 0);
   return (
-    <AbsoluteFill style={{ background: PAPER }}>
+    <AbsoluteFill style={{ background: PAPER, overflow: "hidden" }}>
       {!lib && (
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
           <g transform={`translate(540 960) scale(${ms}) translate(${-I[0]} ${-I[1]})`}>
@@ -128,41 +147,55 @@ export const PlancheBibliotheque: React.FC = () => {
         </svg>
       )}
       {lib && (
-        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-          <g transform={`translate(540 960) scale(${c.s}) translate(${-c.x} ${-c.y})`}>
-            <GridFill x={-1200} y={-1200} w={3480} h={4320} step={60} sw={1.5 / c.s} />
-            {(() => { const k = ez(t, SWITCH + 0.1, 4.0); const vw = 1080 / c.s, vh = 1920 / c.s;
-              const r = { x: lerp(c.x - vw / 2 - 10, HL.x, k), y: lerp(c.y - vh / 2 - 10, HL.y, k), w: lerp(vw + 20, HL.w, k), h: lerp(vh + 20, HL.h, k) };
-              return <rect x={r.x} y={r.y} width={r.w} height={r.h} fill={MINT} opacity={hlK} />; })()}
-            <g opacity={dim}>
-              {VOLS.map((_, i) => { if (i === CHOSEN) return null; const g = grow(t, i);
-                return <g key={i} transform={`translate(0 ${SHELF_Y}) scale(1 ${g}) translate(0 ${-SHELF_Y})`} opacity={cl(g * 3)}><Spine i={i} x={spineX(i)} y={SHELF_Y - SH} w={SW} h={SH} /></g>; })}
-              <rect x={X0 - 40 + (1 - shelfK) * 300} y={SHELF_Y} width={(4 * SW + 3 * GAP + 80) * shelfK} height={16} fill={INK} />
-            </g>
-            {/* le volume choisi */}
-            {!opened && b.k < 1 && <g transform={`translate(0 ${SHELF_Y}) scale(1 ${grow(t, CHOSEN)}) translate(0 ${-SHELF_Y})`}><Spine i={CHOSEN} x={b.x} y={b.y} w={b.w} h={b.h} o={1 - cl(b.k * 3)} /></g>}
-            {!opened && b.k > 0 && <CoverFace x={b.x} y={b.y} w={b.w} h={b.h} o={cl((b.k - 0.25) * 2)} />}
-            {opened && (
-              <>
-                <rect x={COVER.x} y={COVER.y} width={COVER.w} height={COVER.h} fill={PAPER} stroke={INK} strokeOpacity={0.14} strokeWidth={1.5} />
-                <g opacity={textK} transform={`translate(${COVER.x + 48} ${COVER.y + 130 + (1 - textK) * 12})`}>
-                  <text x={0} y={0} fontFamily={SANS} fontWeight={500} fontSize={34} fill={INK}>Un nouveau</text>
-                  <text x={-3} y={92} fontFamily={SERIF} fontSize={84} letterSpacing={-2} fill={INK}>chapitre.</text>
-                </g>
-                {flipK(t, 2) < 1 && <Leaf k={flipK(t, 2)} fill={PAPER} back={PAPER} />}
-                {flipK(t, 1) < 1 && <Leaf k={flipK(t, 1)} fill={PAPER} back={PAPER} />}
-                {(() => { const k = flipK(t, 0); const sx = Math.cos(Math.PI * k); const w = COVER.w * Math.abs(sx);
-                  return sx >= 0 ? <CoverFace x={COVER.x} y={COVER.y} w={Math.max(0.5, w)} h={COVER.h} o={1} />
-                    : <g><rect x={COVER.x - w} y={COVER.y} width={w} height={COVER.h} fill={PAPER} stroke={INK} strokeOpacity={0.14} strokeWidth={1.5} /><rect x={COVER.x - 30 * Math.abs(sx)} y={COVER.y} width={30 * Math.abs(sx)} height={COVER.h} fill={BROWN} /></g>; })()}
-              </>
-            )}
-          </g>
-        </svg>
+        <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(540px, 960px) scale(${c.s}) translate(${-c.x}px, ${-c.y}px)` }}>
+          <div style={{ position: "absolute", left: -1200, top: -1200, width: 3480, height: 4320, ...gridBg(60, 1.5 / c.s) }} />
+          {(() => { const k = ez(t, SWITCH + 0.1, 4.0, OUT); const vw = 1080 / c.s, vh = 1920 / c.s;
+            return <div style={{ position: "absolute", left: lerp(c.x - vw / 2 - 10, HL.x, k), top: lerp(c.y - vh / 2 - 10, HL.y, k), width: lerp(vw + 20, HL.w, k), height: lerp(vh + 20, HL.h, k), background: MINT, opacity: hlK }} />; })()}
+          <div style={{ opacity: dim }}>
+            {VOLS.map((_, i) => (i === CHOSEN ? null : <SpineFace key={i} i={i} style={{ left: spineX(i), top: SHELF_Y - SH, transformOrigin: "50% 100%", transform: `scaleY(${grow(t, i)}) rotate(${wob(i)}deg)`, opacity: cl(grow(t, i) * 3) }} />))}
+            <div style={{ position: "absolute", left: X0 - 40 + (1 - shelfK) * 300, top: SHELF_Y, width: (4 * SW + 3 * GAP + 80) * shelfK, height: 16, background: INK }} />
+          </div>
+          {!moving && <SpineFace i={CHOSEN} style={{ left: spineX(CHOSEN), top: SHELF_Y - SH, transformOrigin: "50% 100%", transform: `scaleY(${grow(t, CHOSEN)})`, opacity: cl(grow(t, CHOSEN) * 3) }} />}
+          {moving && (
+            <>
+              {/* ombre douce sous le livre qui flotte */}
+              <div style={{ position: "absolute", left: b.x - (BW * b.s) / 2, top: b.y - (BH * b.s) / 2 + 30, width: BW * b.s, height: BH * b.s, background: INK, opacity: 0.12 * cl(b.z / 120), filter: "blur(28px)" }} />
+              <div style={{ position: "absolute", left: b.x, top: b.y, width: 0, height: 0, perspective: 1800, perspectiveOrigin: "0 0" }}>
+                <div style={{ position: "absolute", transformStyle: "preserve-3d", transform: `translateZ(${b.z}px) scale(${b.s}) rotateX(${b.rx}deg) rotateZ(${b.rz}deg) rotateY(${b.ry}deg)` }}>
+                  {/* dos (côté gauche) */}
+                  <SpineFace i={CHOSEN} style={{ left: -SW / 2, top: -BH / 2, transform: `rotateY(-90deg) translateZ(${BW / 2}px)`, backfaceVisibility: "hidden" }} />
+                  {/* tranche des pages (côté droit), haut et bas */}
+                  <div style={{ position: "absolute", left: -BT / 2, top: -BH / 2, width: BT, height: BH, background: EDGE, transform: `rotateY(90deg) translateZ(${BW / 2}px)`, backgroundImage: "repeating-linear-gradient(90deg, rgba(42,42,39,.08) 0 1px, transparent 1px 6px)" }} />
+                  <div style={{ position: "absolute", left: -BW / 2, top: -BT / 2, width: BW, height: BT, background: EDGE, transform: `rotateX(90deg) translateZ(${BH / 2}px)` }} />
+                  <div style={{ position: "absolute", left: -BW / 2, top: -BT / 2, width: BW, height: BT, background: EDGE, transform: `rotateX(-90deg) translateZ(${BH / 2}px)` }} />
+                  {/* bloc des pages : la dernière page */}
+                  <div style={{ position: "absolute", left: -BW / 2, top: -BH / 2, width: BW, height: BH, transform: `translateZ(${BT / 2 - 3}px)` }}>
+                    <Page>
+                      <div style={{ position: "absolute", left: 44, top: 96, opacity: inA, translate: `0px ${(1 - inA) * 10}px`, font: `500 30px/1 ${SANS}`, color: INK }}>Un nouveau</div>
+                      <div style={{ position: "absolute", left: 40, top: 136, opacity: cl(inB * 2), scale: `${0.9 + 0.1 * inB}`, transformOrigin: "0 100%", font: `400 74px/1 ${SERIF}`, letterSpacing: "-0.02em", color: INK }}>chapitre.</div>
+                    </Page>
+                    {/* ombre de la page qui tourne */}
+                    <div style={{ position: "absolute", left: 0, top: 0, width: BW * 0.3, height: BH, background: INK, filter: "blur(16px)", opacity: 0.05 * Math.max(Math.sin(Math.PI * flipK(t, 1)), Math.sin(Math.PI * flipK(t, 2)), Math.sin(Math.PI * coverK)) }} />
+                  </div>
+                  {flipK(t, 2) < 1 && <Leaf k={flipK(t, 2)} z={BT / 2 - 2} front={<Page />} back={<Page />} />}
+                  {flipK(t, 1) < 1 && <Leaf k={flipK(t, 1)} z={BT / 2 - 1.5} front={<Page />} back={<Page />} />}
+                  <Leaf k={coverK} z={BT / 2} front={<CoverArt />} back={<div style={{ position: "absolute", inset: 0, background: PAPER, boxShadow: "inset 0 0 0 1.5px rgba(42,42,39,.12)" }}><div style={{ position: "absolute", right: 0, top: 0, width: 26, height: "100%", background: BROWN }} /></div>} />
+                </div>
+              </div>
+            </>
+          )}
+        </div>
       )}
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        {h > 0.5 && <ellipse cx={scr[0]} cy={scr[1] + R} rx={R * (1 - 0.3 * h / 90)} ry={R * 0.2} fill={INK} opacity={0.16 * cl(h / 5)} style={{ filter: "blur(4px)" }} />}
+        {h > 0.5 && <ellipse cx={scr[0]} cy={scr[1] + R} rx={R * (1 - 0.3 * h / 80)} ry={R * 0.2} fill={INK} opacity={0.16 * cl(h / 5)} style={{ filter: "blur(4px)" }} />}
         <path d={d} fill={BROWN} />
       </svg>
+      {grain && (
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, mixBlendMode: "multiply", opacity: 0.5 }}>
+          <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={Math.floor(t * 12)} /><feColorMatrix values="0 0 0 0 0.16  0 0 0 0 0.16  0 0 0 0 0.15  0 0 0 0.22 0" /></filter>
+          <rect width="100%" height="100%" filter="url(#g)" />
+        </svg>
+      )}
     </AbsoluteFill>
   );
 };
