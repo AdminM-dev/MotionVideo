@@ -1,0 +1,18 @@
+import React from "react";
+import { Composition } from "remotion";
+import { Hook } from "./Hook";
+import { Sequence } from "./Sequence";
+import { Story } from "./Story";
+import { Opening } from "./Opening";
+import { PlanchePoint, POINT_DURATION } from "./planches/Point";
+
+export const Root: React.FC = () => (
+  <>
+    <Composition id="Hook" component={Hook} durationInFrames={450} fps={30} width={1920} height={1080} />
+    <Composition id="Sequence" component={Sequence} durationInFrames={660} fps={30} width={1920} height={1080} />
+    <Composition id="Story" component={Story} durationInFrames={2559} fps={30} width={1920} height={1080} />
+    <Composition id="Opening" component={Opening} durationInFrames={702} fps={30} width={1080} height={1920} />
+    <Composition id="OpeningWide" component={Opening} durationInFrames={702} fps={30} width={1920} height={1080} />
+    <Composition id="PlanchePoint" component={PlanchePoint} durationInFrames={POINT_DURATION} fps={30} width={1080} height={1920} />
+  </>
+);
