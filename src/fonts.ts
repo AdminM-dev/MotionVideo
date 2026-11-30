@@ -3,6 +3,8 @@ import { continueRender, delayRender, staticFile } from "remotion";
 const faces: [string, string, string, string][] = [
   ["PM Serif", "dm-serif-display-latin-400-normal.woff2", "normal", "400"],
   ["PM Sans", "dm-sans-latin-600-normal.woff2", "normal", "500"],
+  ["PM Sans", "dm-sans-latin-400-normal.woff2", "normal", "400"],
+  ["PM Sans", "dm-sans-latin-700-normal.woff2", "normal", "700"],
   ["PM Mono", "dm-mono-latin-400-normal.woff2", "normal", "400"],
   ["PM Hand", "gochi-hand.woff2", "normal", "400"],
 ];
