@@ -35,7 +35,7 @@ const jumpH = (t: number) => {
 /* caméra : (temps, centre x, centre y, échelle) */
 const KEYS: [number, number, number, number][] = [
   [0, F[0], F[1], 0.9], [1.4, F[0], F[1], 0.9],
-  [2.8, (F[0] + RO[0]) / 2, 680, 0.5], [6.6, (F[0] + RO[0]) / 2, 680, 0.5],
+  [2.8, 1640, 680, 0.45], [6.6, 1640, 680, 0.45],
   [8.0, (F[0] + I[0]) / 2, (F[1] + I[1]) / 2, 0.75], [9.5, (F[0] + I[0]) / 2, (F[1] + I[1]) / 2, 0.75],
   [11.8, I[0], I[1], 0.95], [14, I[0], I[1], 0.95],
 ];
@@ -101,7 +101,7 @@ export const PlancheCarte: React.FC = () => {
             return <line key={deg} x1={p[0] + Math.cos(an) * r0} y1={cy + Math.sin(an) * r0} x2={p[0] + Math.cos(an) * (r0 + len)} y2={cy + Math.sin(an) * (r0 + len)} />; })}</g>;
         })()}
       </svg>
-      {q && <div style={{ position: "absolute", left: ro[0], top: ro[1], translate: "-50% -58%", font: `400 240px/1 ${HAND}`, color: PEN, opacity: q.out, scale: `${0.5 + 0.5 * q.pop}`, rotate: `${4 * Math.sin(t * 2.4)}deg`, transformOrigin: "50% 100%" }}>?</div>}
+      {q && <div style={{ position: "absolute", left: ro[0], top: ro[1], translate: "-50% -88%", font: `400 200px/1 ${HAND}`, color: PEN, opacity: q.out, scale: `${0.5 + 0.5 * q.pop}`, rotate: `${4 * Math.sin(t * 2.4)}deg`, transformOrigin: "50% 100%" }}>?</div>}
     </AbsoluteFill>
   );
 };
