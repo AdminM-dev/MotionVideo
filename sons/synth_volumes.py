@@ -50,9 +50,11 @@ put(1.42, blip(480, 620), 0.07); put(2.0, blip(560, 360), 0.09)   # la goutte sa
 put(1.9, rustle(1.2), 0.24)                             # la grande page tourne
 put(2.95, slap() * 0.6, 0.12)                           # elle se pose
 put(2.42, blip(480, 620), 0.06); put(3.05, blip(560, 360), 0.08)
-for t0 in (3.3, 3.72, 4.12, 4.55):                      # les volumes tombent
-    put(t0, whoosh(0.3, 600, 3000), 0.05); put(t0 + 0.3, slap(), 0.20)
+for t0 in (3.3, 3.72, 4.12, 4.55):                      # les volumes : apparaissent d'un coup, puis se posent
+    put(t0, slap(), 0.16); put(t0 + 0.46, slap() * 0.7, 0.12)
 put(6.3, pen(0.9), 0.13)                                # le stylo entoure le 04
+put(7.25, pen(0.55), 0.10)                              # « ton histoire » s'écrit
+put(7.75, pen(0.4), 0.11)                               # la flèche
 put(7.52, blip(480, 620), 0.07); put(8.2, blip(560, 360), 0.10)   # la goutte saute dessus
 put(8.2, whoosh(1.4, 150, 1500), 0.10)                 # plongée
 n = int(0.5 * SR); x = bp(noise(n), 400, 1500) * (0.6 + 0.4 * np.sin(np.linspace(0, 30, n)))

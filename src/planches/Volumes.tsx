@@ -77,15 +77,26 @@ const Cover: React.FC<{ i: number }> = ({ i }) => {
   );
 };
 /* chute d'un papier : il tombe d'un peu plus haut, se pose de travers, petite oscillation */
+/* assemblage en stop-motion (Chris Moran) : le papier apparaît d'un coup, puis se pose par poses tenues ~0,15 s */
 function fall(t: number, t0: number) {
-  const k = ez(t, t0, t0 + 0.9);
-  const lift = 1 - ez(t, t0, t0 + 0.32, Easing.bezier(0.3, 0, 0.6, 1));
-  const wob = t > t0 + 0.3 ? 1.6 * Math.exp(-(t - t0 - 0.3) * 4) * Math.sin((t - t0 - 0.3) * 13) : 0;
-  return { on: t >= t0, k, lift, wob };
+  const tq = t0 + Math.floor(Math.max(0, t - t0) * 6.5) / 6.5;
+  const lift = 1 - ez(tq, t0, t0 + 0.62, Easing.bezier(0.3, 0, 0.6, 1));
+  const wob = tq > t0 + 0.45 ? 1.4 * Math.exp(-(tq - t0 - 0.45) * 5) * Math.cos((tq - t0 - 0.45) * 9) : 0;
+  return { on: t >= t0, k: 1 - lift, lift, wob };
 }
 
 /* ---- annotation au stylo (celle qui a plu) ---- */
-const ELL = "M 300 150 C 340 118 300 108 196 112 C 96 116 22 132 26 168 C 30 206 140 214 236 206 C 320 199 352 178 330 150 C 318 136 296 128 262 124";
+/* ellipse à la Moran : ~1,3 tour, le trait déborde et repasse sans se refermer (dans une boîte 330 × 106 centrée sur 187, 161) */
+const ELL = (() => {
+  const pts: string[] = [];
+  const N = 110, turns = 1.22, a0 = -0.5;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, a = a0 - u * turns * Math.PI * 2;
+    const rx = 165 * (0.97 + 0.04 * Math.sin(u * 7.3) + 0.09 * u), ry = 53 * (0.97 + 0.05 * Math.cos(u * 5.1) + 0.1 * u);
+    pts.push(`${(187 + 6 * u + rx * Math.cos(a)).toFixed(1)} ${(161 - 7 * u + ry * Math.sin(a)).toFixed(1)}`);
+  }
+  return "M " + pts.join(" L ");
+})();
 /* ellipse ajustée à un rectangle (cx, cy, largeur, hauteur, rotation), trait d'épaisseur constante à l'écran */
 const Pen: React.FC<{ p: number; seed: number; box: [number, number, number, number, number]; id: string; disp?: number; w?: number; from?: number }> = ({ p, seed, box, id, disp = 3.2, w = 1, from = 0 }) => {
   if (p <= from + 0.001) return null;
@@ -93,8 +104,39 @@ const Pen: React.FC<{ p: number; seed: number; box: [number, number, number, num
   const seg = (end: number, sw: number) => <path d={ELL} pathLength={1} fill="none" stroke={PEN} strokeWidth={sw * w} vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeDasharray={`0 ${from} ${Math.max(0, end - from)} 2`} />;
   return (
     <g>
-      <filter id={id} x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves={2} seed={seed % 6} /><feDisplacementMap in="SourceGraphic" scale={disp} /></filter>
-      <g filter={`url(#${id})`}><g transform={`translate(${cx} ${cy}) rotate(${r}) scale(${bw / 330} ${bh / 106}) translate(-187 -161)`}>{seg(p - 0.06, 5.5)}{seg(p - 0.025, 4)}{seg(p, 2.4)}</g></g>
+      <filter id={id} x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves={2} seed={Math.floor(seed / 3) % 6} result="lo" /><feDisplacementMap in="SourceGraphic" in2="lo" scale={disp} result="boil" /><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={1} seed={3} result="hi" /><feDisplacementMap in="boil" in2="hi" scale={1.6} /></filter>
+      <g filter={`url(#${id})`}><g transform={`translate(${cx} ${cy}) rotate(${r}) scale(${bw / 330} ${bh / 106}) translate(-187 -161)`}>{seg(p - 0.05, 3.6)}{seg(p - 0.02, 2.8)}{seg(p, 2)}</g></g>
+    </g>
+  );
+};
+
+/* flèche courbe tracée de la base vers la pointe (pointe ouverte en dernier) + mot manuscrit lettre par lettre */
+const ARROW = "M 560 1392 C 640 1404 760 1388 812 1300";
+const Arrow: React.FC<{ p: number; from: number; word: number; seed: number }> = ({ p, from, word, seed }) => {
+  const txt = "ton histoire";
+  const n = Math.floor(word * txt.length);
+  if (p <= 0 && n === 0) return null;
+  const head = cl((p - 0.85) / 0.15) * (1 - from);
+  return (
+    <g>
+      <filter id="arw" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves={2} seed={Math.floor(seed / 3) % 6} /><feDisplacementMap in="SourceGraphic" scale={2.4} /></filter>
+      <g filter="url(#arw)" opacity={1 - from}>
+        <text x={372} y={1402} fontFamily={HAND} fontSize={38} fill={PEN}>{txt.slice(0, n)}</text>
+        {p > 0 && <path d={ARROW} pathLength={1} fill="none" stroke={PEN} strokeWidth={2.4} vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeDasharray={`${Math.min(p, 1)} 2`} />}
+        {head > 0 && <path d={`M ${812 - 22 * head} ${1300 + 6 * head} L 812 1300 L ${812 - 2 * head} ${1300 + 24 * head}`} fill="none" stroke={PEN} strokeWidth={2.4} vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />}
+      </g>
+    </g>
+  );
+};
+
+/* ombre de fenêtre qui dérive lentement sur le carnet */
+const WindowShadow: React.FC<{ t: number }> = ({ t }) => {
+  const dx = -60 + 18 * t, dy = -20 + 6 * t;
+  const panes = [[0, 0], [190, 0], [0, 250], [190, 250]];
+  return (
+    <g opacity={0.07} transform={`translate(${dx} ${dy}) rotate(-14 540 960)`} style={{ mixBlendMode: "multiply" }}>
+      <filter id="win" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation={22} /></filter>
+      <g filter="url(#win)">{panes.map(([x, y], i) => <rect key={i} x={250 + x} y={560 + y} width={170} height={230} fill={INK} />)}</g>
     </g>
   );
 };
@@ -209,15 +251,15 @@ export const PlancheVolumes: React.FC = () => {
               const sc2 = 1 + 0.12 * f.lift;
               return (
                 <g key={i}>
-                  {f.lift > 0.02 && <rect x={v.c[0] - CW / 2 + 10} y={v.c[1] - CH / 2 + 14 + 30 * f.lift} width={CW} height={CH} fill={INK} opacity={0.18 * f.lift} filter="url(#shadow)" transform={`rotate(${v.r} ${v.c[0]} ${v.c[1]})`} />}
-                  <g transform={`translate(${v.c[0]} ${v.c[1] - 40 * f.lift}) rotate(${v.r + f.wob + 8 * f.lift}) scale(${sc2}) translate(${-CW / 2} ${-CH / 2})`}>
+                  {f.lift > 0.02 && <rect x={v.c[0] - CW / 2 + 10} y={v.c[1] - CH / 2 + 14 + 26 * f.lift} width={CW} height={CH} fill={INK} opacity={0.18 * f.lift} filter="url(#shadow)" transform={`rotate(${v.r} ${v.c[0]} ${v.c[1]})`} />}
+                  <g transform={`translate(${v.c[0]} ${v.c[1] - 40 * f.lift}) rotate(${v.r + f.wob + 9 * f.lift}) scale(${sc2}) translate(${-CW / 2} ${-CH / 2})`}>
                     {isChosen ? (
                       <g>
                         {/* première page sous la couverture */}
                         <rect x={0} y={0} width={CW} height={CH} fill={PAPER} stroke={INK} strokeOpacity={0.18} strokeWidth={1.2} />
                         <g opacity={textA} transform={`translate(0 ${(1 - textA) * 4})`}><text x={24} y={62} fontFamily={SANS} fontWeight={500} fontSize={17} fill={INK}>Un nouveau</text></g>
                         <g opacity={cl(textB * 1.5)}><text x={22} y={104} fontFamily={SERIF} fontSize={42} letterSpacing={-1} fill={INK}>chapitre.</text></g>
-                        <Pen p={ez(t, 12.2, 13.0, Easing.bezier(0.35, 0, 0.2, 1))} seed={seed} box={[104, 92, 205, 62, -2]} id="pen2" disp={1.4} w={2.3} />
+                        <Pen p={ez(t, 12.2, 13.0, Easing.bezier(0.35, 0, 0.2, 1))} seed={seed} box={[108, 99, 222, 54, -2]} id="pen2" disp={1.4} w={2.3} />
                         {/* la couverture qui s'ouvre (pli depuis le coin) */}
                         {co.rest.length > 2 && <g><clipPath id="coverRest"><polygon points={pts(co.rest)} /></clipPath><g clipPath="url(#coverRest)"><Cover i={i} /></g></g>}
                         {co.q && openK < 1 && <g><clipPath id="cv"><rect x={0} y={0} width={CW} height={CH} /></clipPath><g clipPath="url(#cv)"><line x1={co.q[0] - co.n![1] * 900} y1={co.q[1] + co.n![0] * 900} x2={co.q[0] + co.n![1] * 900} y2={co.q[1] - co.n![0] * 900} stroke={INK} strokeWidth={22} opacity={0.1 * Math.sin(Math.PI * openK)} filter="url(#soft)" /></g></g>}
@@ -228,6 +270,8 @@ export const PlancheVolumes: React.FC = () => {
                 </g>
               );
             })}
+            <WindowShadow t={t} />
+            <Arrow p={ez(t, 7.75, 8.15, Easing.bezier(0.35, 0, 0.2, 1))} word={cl((t - 7.25) / 0.55)} from={ez(t, 8.2, 8.6, Easing.bezier(0.5, 0, 0.6, 1))} seed={seed} />
             {/* le stylo entoure le volume 04 */}
             <Pen p={ez(t, 6.3, 7.2, Easing.bezier(0.35, 0, 0.2, 1))} from={ez(t, 8.2, 8.75, Easing.bezier(0.5, 0, 0.6, 1))} seed={seed} box={[V4.c[0] + 4, V4.c[1] - 4, CW + 70, CH + 60, V4.r - 3]} id="pen1" w={1.6} />
           </g>
