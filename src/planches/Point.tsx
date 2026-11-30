@@ -29,7 +29,7 @@ const breath = (t: number) => Math.sin((TAU * t) / 2.4);
 
 /* Déplacement horizontal : accélère, arrive avec un reste de vitesse, freine net (dépassement + écrasement). */
 const EM = Easing.bezier(0.55, 0, 0.75, 0.9);
-function mv(t: number, t0: number, t1: number, a: number, b: number) {
+export function mv(t: number, t0: number, t1: number, a: number, b: number) {
   const T = t1 - t0, L = b - a, V = Math.abs(L) / T, dir = Math.sign(L);
   const p = (tt: number) => a + L * EM(cl((tt - t0) / T));
   if (t <= t0) return { x: a, d: 0, active: false };

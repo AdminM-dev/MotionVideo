@@ -6,6 +6,7 @@ import { Story } from "./Story";
 import { Opening } from "./Opening";
 import { PlanchePoint, POINT_DURATION } from "./planches/Point";
 import { PlancheEmotions, EMOTIONS_DURATION } from "./planches/Emotions";
+import { PlancheGoutte, GOUTTE_DURATION } from "./planches/Goutte";
 
 export const Root: React.FC = () => (
   <>
@@ -16,5 +17,6 @@ export const Root: React.FC = () => (
     <Composition id="OpeningWide" component={Opening} durationInFrames={702} fps={30} width={1920} height={1080} />
     <Composition id="PlanchePoint" component={PlanchePoint} durationInFrames={POINT_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="PlancheEmotions" component={PlancheEmotions} durationInFrames={EMOTIONS_DURATION} fps={30} width={1080} height={1920} />
+    <Composition id="PlancheGoutte" component={PlancheGoutte} durationInFrames={GOUTTE_DURATION} fps={30} width={1080} height={1920} />
   </>
 );
