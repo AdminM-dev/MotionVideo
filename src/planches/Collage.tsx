@@ -100,7 +100,7 @@ export const PlancheCollage: React.FC = () => {
   const penP = ez(t, 7.55, 7.95, Easing.bezier(0.35, 0, 0.2, 1));
   const word = "le plan", nW = Math.floor(cl((t - 7.0) / 0.5) * word.length);
   return (
-    <AbsoluteFill style={{ background: PAPER, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: INK, overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `translate(${0.9 * wv(1)}px, ${0.9 * wv(4)}px) scale(1.004)`, filter: `brightness(${flicker})` }}>
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
           <defs>
@@ -113,7 +113,7 @@ export const PlancheCollage: React.FC = () => {
             <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation={14} /></filter>
             <filter id="boil" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves={2} seed={Math.floor(seed / 3) % 6} result="lo" /><feDisplacementMap in="SourceGraphic" in2="lo" scale={3} result="b" /><feTurbulence type="fractalNoise" baseFrequency="0.9" seed={3} result="hi" /><feDisplacementMap in="b" in2="hi" scale={1.6} /></filter>
           </defs>
-          <rect width={1080} height={1920} fill="url(#g60)" />
+          <rect width={1080} height={1920} fill={INK} /><rect width={1080} height={1920} fill={INK} filter="url(#grain)" opacity={0.6} />
           <g transform={`translate(540 960) scale(${s}) translate(${-cx} ${-cy})`}>
             {PIECES.map((p) => {
               const ps = p.t < 0 ? { lift: 0, r: 0, s: 1 } : pose(t, p.t);
