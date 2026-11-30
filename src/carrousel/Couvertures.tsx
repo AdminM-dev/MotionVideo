@@ -72,5 +72,23 @@ const C: React.FC = () => {
   );
 };
 
-const V: Record<string, React.FC> = { A, B, C };
+/* D — le mélange : titre (A), silhouette coupée par le bord (C), accroche qui annonce la suite (B) */
+const D: React.FC = () => {
+  const s = 0.86, cx = 1525, cy = 1225;
+  return (
+    <AbsoluteFill><Grid />
+      <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
+        <g transform={`translate(880 1190) scale(${s}) translate(${-cx} ${-cy})`}><path d={EU.italy} fill={INK} /></g>
+      </svg>
+      <div style={{ position: "absolute", left: 88, top: 150, font: `400 170px/0.9 ${SERIF}`, letterSpacing: "-0.035em", color: INK }}>
+        Médecine<br />en anglais,<br /><Outline w={3.2}>en Italie</Outline>
+      </div>
+      <div style={{ position: "absolute", left: 650, top: 905, width: 230, height: 140, background: YELLOW, transform: "rotate(7deg)", boxShadow: "0 16px 20px -12px rgba(42,42,39,.45), 0 1px 2px rgba(42,42,39,.15)", display: "flex", alignItems: "center", justifyContent: "center", font: `400 64px/1 ${HAND}`, color: BLUE }}>2026</div>
+      <Hand x={96} y={900} size={64} rot={-4}>{"les 3 chiffres\nà retenir"}</Hand>
+      <Arrow d="M 150 1060 C 190 1120 300 1140 420 1120" tip={[420, 1120]} ang={-10} />
+    </AbsoluteFill>
+  );
+};
+
+const V: Record<string, React.FC> = { A, B, C, D };
 export const Couverture: React.FC<{ v: string }> = ({ v }) => { const X = V[v]; return <X />; };
