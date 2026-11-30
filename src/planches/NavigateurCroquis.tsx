@@ -67,6 +67,29 @@ const Hatch: React.FC<{ pts: P[]; s: number; L: Look; gap?: number; angle?: numb
   };
   return <g><clipPath id={id}><polygon points={pts.map((p) => p.join(",")).join(" ")} /></clipPath><g clipPath={`url(#${id})`}>{lines(angle, 0)}{cross && lines(angle - 80, 500)}</g></g>;
 };
+/* ombrage griffonné : un trait continu en allers-retours, irrégulier, qui ne s'arrête pas net au bord.
+   Zone = parallélogramme (origine o, axe de progression u, axe des allers-retours v). */
+const Shade: React.FC<{ o: P; u: P; v: P; s: number; L: Look; gap?: number; fade?: boolean }> = ({ o, u, v, s, L, gap = 8 }) => {
+  if (SHADING === "none") return null;
+  const lu = Math.hypot(u[0], u[1]), n = Math.floor(lu / (gap * 1.6));
+  const paths: React.ReactNode[] = [];
+  let d = "", run = 0;
+  const flush = (k: number) => { if (d) paths.push(<path key={k} d={d} fill="none" stroke={L.color} strokeWidth={L.hatch * (0.6 + 0.4 * rnd(s + k))} strokeOpacity={0.35 + 0.3 * rnd(s + k * 3)} strokeLinecap="round" strokeLinejoin="round" />); d = ""; run = 0; };
+  for (let i = 0; i <= n; i++) {
+    if (rnd(s + i * 11) < 0.12) { flush(i); continue; } // le stylo se lève parfois
+    const k = (i + (rnd(s + i) - 0.5) * 0.5) / n;
+    const fadeEnd = 1 - 0.5 * k * k;
+    const top = 0.05 + 0.15 * rnd(s + i * 3), bot = Math.min(1.03, fadeEnd * (0.8 + 0.2 * rnd(s + i * 7)));
+    const A: P = [o[0] + u[0] * k + v[0] * top, o[1] + u[1] * k + v[1] * top];
+    const B: P = [o[0] + u[0] * (k + 0.35 / n) + v[0] * bot, o[1] + u[1] * (k + 0.35 / n) + v[1] * bot];
+    if (!d) d = `M ${A[0].toFixed(1)} ${A[1].toFixed(1)}`; else d += ` Q ${(A[0] - u[0] * 0.15 / n).toFixed(1)} ${(A[1] - u[1] * 0.15 / n + 2).toFixed(1)} ${A[0].toFixed(1)} ${A[1].toFixed(1)}`;
+    d += ` L ${B[0].toFixed(1)} ${B[1].toFixed(1)}`;
+    if (++run > 6) flush(i);
+  }
+  flush(9999);
+  return <g>{paths}</g>;
+};
+
 /* gribouillis d'une ligne de texte (résultat illisible) */
 const Squiggle: React.FC<{ x: number; y: number; w: number; s: number; L: Look; amp?: number; width?: number }> = ({ x, y, w, s, L, amp = 6, width }) => {
   const pts: string[] = [];
@@ -75,9 +98,11 @@ const Squiggle: React.FC<{ x: number; y: number; w: number; s: number; L: Look; 
   return <path d={"M " + pts.join(" L ")} fill="none" stroke={L.color} strokeWidth={width ?? L.w * 0.8} strokeOpacity={0.75} strokeLinecap="round" strokeLinejoin="round" />;
 };
 
+let SHADING: "none" | "scribble" = "scribble";
 const QUERIES = [{ q: "médecine à l’étranger", t: 0.6 }, { q: "médecine sans PACES", t: 2.2 }, { q: "étudier la médecine en Europe", t: 3.8 }];
 
-export const PlancheCroquis: React.FC<{ look: "doodle" | "bic" }> = ({ look }) => {
+export const PlancheCroquis: React.FC<{ look: "doodle" | "bic"; shading?: "none" | "scribble" }> = ({ look, shading = "scribble" }) => {
+  SHADING = shading;
   const L = LOOKS[look];
   const raw = useCurrentFrame() / FPS;
   const t = Math.floor(raw * 12) / 12;
@@ -93,8 +118,8 @@ export const PlancheCroquis: React.FC<{ look: "doodle" | "bic" }> = ({ look }) =
     body = (
       <g>
         <g transform={`translate(540 860) scale(${sc}) translate(-540 -860)`}>
-          <Hatch id="h1" pts={[[110, 1120], [970, 1120], [1020, 1210], [60, 1210]]} s={s} L={L} gap={look === "bic" ? 10 : 15} cross={look === "bic"} />
-          <Hatch id="h2" pts={[[150, 600], [930, 600], [930, 634], [150, 634]]} s={s + 9} L={L} gap={12} angle={-40} />
+          <Shade o={[80, 1204]} u={[520, 0]} v={[34, -74]} s={s} L={L} gap={look === "bic" ? 7 : 11} />
+          <Shade o={[916, 610]} u={[0, 300]} v={[-30, 0]} s={s + 9} L={L} gap={look === "bic" ? 8 : 12} />
           <Poly pts={[[150, 1100], [150, 600], [930, 600], [930, 1100]]} closed={false} s={s} L={L} />
           <Poly pts={[[184, 634], [896, 634], [896, 1066], [184, 1066]]} s={s + 40} L={{ ...L, w: L.w * 0.7 }} />
           <Poly pts={[[110, 1120], [970, 1120], [1020, 1210], [60, 1210]]} s={s + 80} L={L} />
@@ -125,7 +150,8 @@ export const PlancheCroquis: React.FC<{ look: "doodle" | "bic" }> = ({ look }) =
       <g>
         <defs><clipPath id="list"><rect x={300} y={588} width={480} height={862} /></clipPath><filter id="mk"><feTurbulence type="fractalNoise" baseFrequency="0.04 0.3" seed={2} /><feDisplacementMap in="SourceGraphic" scale={8} /></filter></defs>
         <g transform={`translate(540 ${cy}) scale(${sc}) translate(-540 -960)`}>
-          <Hatch id="h3" pts={[[288, 440], [792, 440], [792, 1480], [288, 1480], [288, 440], [300, 470], [300, 1450], [780, 1450], [780, 470], [300, 470]]} s={s} L={L} gap={look === "bic" ? 9 : 13} cross={look === "bic"} />
+          <Shade o={[800, 560]} u={[0, 700]} v={[-22, 0]} s={s} L={L} gap={look === "bic" ? 7 : 11} />
+          <Shade o={[770, 1490]} u={[-340, 0]} v={[0, -30]} s={s + 5} L={L} gap={look === "bic" ? 7 : 11} />
           <Poly pts={[[288, 470], [300, 442], [770, 438], [794, 468], [792, 1452], [770, 1482], [306, 1480], [286, 1452]]} s={s} L={L} />
           <Poly pts={[[300, 470], [780, 470], [780, 1450], [300, 1450]]} s={s + 50} L={{ ...L, w: L.w * 0.6 }} />
           <Poly pts={[[500, 458], [580, 458]]} closed={false} s={s + 70} L={L} />
