@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { HAND, SANS, SERIF } from "../fonts";
 import EU from "../europe2.json";
+import { dropD } from "../drop";
 
 /* Carrousel « 5 raisons de faire médecine en Italie », style de la couverture validée :
    papier quadrillé, titre DM Serif très grand avec un mot en contour, un objet en papier découpé par image
@@ -84,13 +85,27 @@ const Stamp: React.FC<{ cx: number; cy: number; r: number; rot: number; top: str
   </svg>
 );
 
+/* la goutte, point final du titre (le point du logo « Plan M. ») ; signe éventuel au stylo */
+const Dot: React.FC<{ size: number; sign?: "?" | "joy" }> = ({ size, sign }) => {
+  const d = size * 0.2, R = d / 2;
+  return (
+    <span style={{ position: "relative", display: "inline-block", width: d + size * 0.04, height: d, marginLeft: size * 0.03 }}>
+      <svg width={d + 4} height={d + 4} style={{ position: "absolute", left: 0, bottom: -2 }}><path d={dropD({ t: 0.7, cx: R + 2, cy: R + 2, R, vx: 0, vy: 0 })} fill={BROWN} /></svg>
+      {sign === "?" && <span style={{ position: "absolute", left: -d * 0.1, bottom: d * 1.5, font: `400 ${size * 0.62}px/1 ${HAND}`, color: BLUE, transform: "rotate(10deg)" }}>?</span>}
+      {sign === "joy" && <svg width={d * 3} height={d * 3} style={{ position: "absolute", left: -d * 0.1, bottom: d * 1.5, overflow: "visible" }}><g stroke={BLUE} strokeWidth={6} strokeLinecap="round">
+        <line x1={d * 1.5} y1={d * 2.2} x2={d * 1.5} y2={d * 0.6} /><line x1={d * 0.4} y1={d * 2.5} x2={-d * 0.5} y2={d * 1.3} /><line x1={d * 2.6} y1={d * 2.5} x2={d * 3.5} y2={d * 1.3} />
+      </g></svg>}
+    </span>
+  );
+};
+
 /* ---------- mise en page d'une raison : l'info d'abord ---------- */
 const Reason: React.FC<{ n: number; title: React.ReactNode; size?: number; lines?: number; text: React.ReactNode; note: string; noteY: number; next?: string; children?: React.ReactNode }> = ({ n, title, size = 158, lines = 4, text, note, noteY, next, children }) => (
   <AbsoluteFill><Grid />
     <div style={{ position: "absolute", left: 90, top: 96, font: `400 52px/1 ${SERIF}`, color: INK }}>{n}<span style={{ color: MUTED }}> / 5</span></div>
     <div style={{ position: "absolute", left: 84, top: 210, font: `400 ${size}px/0.92 ${SERIF}`, letterSpacing: "-0.035em", color: INK, width: 940 }}>{title}</div>
     <div style={{ position: "absolute", left: 90, top: 210 + size * 0.92 * lines + 60, font: `400 44px/1.4 ${SANS}`, color: INK, width: 880 }}>{text}</div>
-    <Hand x={90} y={noteY} size={60}>{note}</Hand>
+    <Hand x={90} y={1110} size={60}>{note}</Hand>
     {children}
     {next && <><Hand x={W - 330} y={H - 120} size={46} rot={-3}>{next}</Hand><Pen><path d={`M ${W - 140} ${H - 104} C ${W - 120} ${H - 112} ${W - 100} ${H - 112} ${W - 76} ${H - 106}`} /><path d={head([W - 76, H - 106], 10, 22)} /></Pen></>}
     <Grain />
@@ -118,7 +133,7 @@ const Cover: React.FC = () => {
       </svg>
       <div style={{ position: "absolute", left: 80, top: 90, font: `400 280px/0.85 ${SERIF}`, letterSpacing: "-0.05em", color: INK }}>5</div>
       <div style={{ position: "absolute", left: 82, top: 340, font: `400 150px/0.9 ${SERIF}`, letterSpacing: "-0.04em", color: INK }}>
-        raisons de faire<br />médecine<br /><Outline w={3.2}>en Italie</Outline>
+        raisons de faire<br />médecine<br /><Outline w={3.2}>en Italie</Outline><Dot size={150} />
       </div>
       <div style={{ position: "absolute", left: 560, top: 140, width: 230, height: 140, transform: "rotate(6deg)" }}>
         <div style={{ position: "absolute", left: 6, right: 6, bottom: -14, height: 22, background: "rgba(42,42,39,.28)", filter: "blur(9px)", transform: "rotate(-1deg)" }} />
@@ -134,23 +149,23 @@ const Cover: React.FC = () => {
 };
 
 const R1: React.FC = () => (
-  <Reason n={1} lines={4} title={<>Des universités<br />d’État,<br /><Mark>publiques.</Mark></>} text={<>À partir de <b style={{ fontWeight: 700 }}>156 € par an</b>.<br />Pas les écoles privées à 20 000 €.</>} note={"même si elles existent\naussi en Italie"} noteY={1090} next="raison 2" />
+  <Reason n={1} size={168} lines={4} title={<>Des universités<br />d’État,<br /><Mark>publiques<Dot size={168} /></Mark></>} text={<>À partir de <b style={{ fontWeight: 700 }}>156 € par an</b>.<br />Pas les écoles privées à 20 000 €.</>} note={"même si elles existent\naussi en Italie"} noteY={1090} next="raison 2" />
 );
 const R2: React.FC = () => (
-  <Reason n={2} size={140} lines={4} title={<>Admission,<br />cours et<br />examens<br /><Mark>en anglais.</Mark></>} text={<>Du concours au diplôme.</>} note={"team espagnol LV2 ?\nmoi aussi, et pourtant\nme voilà"} noteY={1040} next="raison 3" />
+  <Reason n={2} size={164} lines={4} title={<>Admission,<br />cours et<br />examens<br /><Mark>en anglais<Dot size={164} sign="?" /></Mark></>} text={<>Du concours au diplôme.</>} note={"team espagnol LV2 ?\nmoi aussi, et pourtant\nme voilà"} noteY={1040} next="raison 3" />
 );
 const R3: React.FC = () => (
-  <Reason n={3} lines={3} title={<>Un cursus<br />de 6 ans,<br /><Mark>reconnu.</Mark></>} text={<>En Europe et dans d’autres pays.<br /><b style={{ fontWeight: 700 }}>360 CFU / ECTS</b>.</>} note={"diplôme de Medical\nDoctor, M.D."} noteY={1040} next="raison 4" />
+  <Reason n={3} size={190} lines={3} title={<>Un cursus<br />de 6 ans,<br /><Mark>reconnu<Dot size={190} /></Mark></>} text={<>En Europe et dans d’autres pays.<br /><b style={{ fontWeight: 700 }}>360 CFU / ECTS</b>.</>} note={"diplôme de Medical\nDoctor, M.D."} noteY={1040} next="raison 4" />
 );
 const R4: React.FC = () => (
-  <Reason n={4} size={140} lines={5} title={<>Admission<br /><Mark>avant</Mark> la<br />rentrée de<br />première année.</>} text={<>Pas une année entière à risquer ta place.</>} note={"pas le stress du\nPASS/LAS pendant un an"} noteY={1080} next="raison 5" />
+  <Reason n={4} size={132} lines={5} title={<>Admission<br /><Mark>avant</Mark> la<br />rentrée de<br /><span style={{ whiteSpace: "nowrap" }}>première année<Dot size={132} /></span></>} text={<>Pas une année entière à risquer ta place.</>} note={"pas le stress du\nPASS/LAS pendant un an"} noteY={1080} next="raison 5" />
 );
 const R5: React.FC = () => (
   <AbsoluteFill><Grid />
     <div style={{ position: "absolute", left: 90, top: 96, font: `400 52px/1 ${SERIF}`, color: INK }}>5<span style={{ color: MUTED }}> / 5</span></div>
-    <div style={{ position: "absolute", left: 84, top: 210, font: `400 150px/0.92 ${SERIF}`, letterSpacing: "-0.035em", color: INK }}>Un concours<br /><Mark>unique.</Mark></div>
-    <div style={{ position: "absolute", left: 90, top: 530, font: `400 44px/1.4 ${SANS}`, color: INK, width: 880 }}>L’IMAT, une fois par an.<br />Cette année : <b style={{ fontWeight: 700 }}>le 29 septembre 2026</b>.</div>
-    <Hand x={90} y={720} size={60}>c’est pas trop tard !</Hand>
+    <div style={{ position: "absolute", left: 84, top: 210, font: `400 172px/0.92 ${SERIF}`, letterSpacing: "-0.035em", color: INK }}>Un concours<br /><Mark>unique<Dot size={172} sign="joy" /></Mark></div>
+    <div style={{ position: "absolute", left: 90, top: 590, font: `400 44px/1.4 ${SANS}`, color: INK, width: 880 }}>L’IMAT, une fois par an.<br />Cette année : <b style={{ fontWeight: 700 }}>le 29 septembre 2026</b>.</div>
+    <Hand x={90} y={790} size={60}>c’est pas trop tard !</Hand>
     <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 520, background: BROWN }}>
       <div style={{ position: "absolute", left: 90, top: 90, font: `600 40px/1.2 ${SANS}`, color: MINT }}>Par où commencer ?</div>
       <div style={{ position: "absolute", left: 86, top: 160, font: `400 104px/1 ${SERIF}`, letterSpacing: "-0.02em", color: PAPER }}>Toutes les infos sur<br />medecineourien.com</div>
