@@ -84,14 +84,14 @@ const Stamp: React.FC<{ cx: number; cy: number; r: number; rot: number; top: str
   </svg>
 );
 
-/* ---------- mise en page d'une raison ---------- */
-const Reason: React.FC<{ n: number; title: React.ReactNode; size?: number; text: React.ReactNode; note: string; noteXY: [number, number]; children?: React.ReactNode; next?: string }> = ({ n, title, size = 132, text, note, noteXY, children, next }) => (
+/* ---------- mise en page d'une raison : l'info d'abord ---------- */
+const Reason: React.FC<{ n: number; title: React.ReactNode; size?: number; lines?: number; text: React.ReactNode; note: string; noteY: number; next?: string; children?: React.ReactNode }> = ({ n, title, size = 158, lines = 4, text, note, noteY, next, children }) => (
   <AbsoluteFill><Grid />
-    <div style={{ position: "absolute", left: 76, top: 60, font: `400 250px/1 ${SERIF}`, letterSpacing: "-0.04em" }}><Outline w={3}>{n}</Outline></div>
-    <div style={{ position: "absolute", left: 84, top: 330, font: `400 ${size}px/0.92 ${SERIF}`, letterSpacing: "-0.035em", color: INK, width: 940 }}>{title}</div>
-    <div style={{ position: "absolute", left: 90, top: 330 + size * 0.92 * 3 + 40, font: `400 38px/1.4 ${SANS}`, color: INK, width: 760 }}>{text}</div>
+    <div style={{ position: "absolute", left: 90, top: 96, font: `400 52px/1 ${SERIF}`, color: INK }}>{n}<span style={{ color: MUTED }}> / 5</span></div>
+    <div style={{ position: "absolute", left: 84, top: 210, font: `400 ${size}px/0.92 ${SERIF}`, letterSpacing: "-0.035em", color: INK, width: 940 }}>{title}</div>
+    <div style={{ position: "absolute", left: 90, top: 210 + size * 0.92 * lines + 60, font: `400 44px/1.4 ${SANS}`, color: INK, width: 880 }}>{text}</div>
+    <Hand x={90} y={noteY} size={60}>{note}</Hand>
     {children}
-    <Hand x={noteXY[0]} y={noteXY[1]}>{note}</Hand>
     {next && <><Hand x={W - 330} y={H - 120} size={46} rot={-3}>{next}</Hand><Pen><path d={`M ${W - 140} ${H - 104} C ${W - 120} ${H - 112} ${W - 100} ${H - 112} ${W - 76} ${H - 106}`} /><path d={head([W - 76, H - 106], 10, 22)} /></Pen></>}
     <Grain />
   </AbsoluteFill>
@@ -134,69 +134,26 @@ const Cover: React.FC = () => {
 };
 
 const R1: React.FC = () => (
-  <Reason n={1} title={<>Universités<br />d’État,<br /><Outline w={3}>publiques</Outline></>} text={<>À partir de <b style={{ fontWeight: 700 }}>156 €</b> par an.<br />Pas les écoles privées à 20 000 €.</>} note={"même si elles existent\naussi en Italie"} noteXY={[90, 1150]} next="raison 2">
-    {/* étiquette de prix */}
-    <Paper x={640} y={820} w={330} h={420} rot={-8} seed={51} fill={SHEET} tornEdges={false} shape="40,0 290,0 330,40 330,420 0,420 0,40">
-      <circle cx={165} cy={46} r={14} fill={PAPER} stroke={INK} strokeOpacity={0.4} strokeWidth={2} />
-      <text x={165} y={150} textAnchor="middle" fontFamily={SANS} fontWeight={600} fontSize={30} fill={MUTED}>dès</text>
-      <text x={165} y={270} textAnchor="middle" fontFamily={SERIF} fontSize={140} letterSpacing={-4} fill={INK}>156 €</text>
-      <text x={165} y={320} textAnchor="middle" fontFamily={SANS} fontWeight={600} fontSize={30} fill={INK}>par an</text>
-      <text x={165} y={382} textAnchor="middle" fontFamily={SANS} fontSize={28} fill={MUTED} textDecoration="line-through">20 000 €</text>
-    </Paper>
-    <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}><path d="M 805 846 C 790 760 840 700 900 690" fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" /></svg>
-  </Reason>
+  <Reason n={1} lines={4} title={<>Des universités<br />d’État,<br /><Mark>publiques.</Mark></>} text={<>À partir de <b style={{ fontWeight: 700 }}>156 € par an</b>.<br />Pas les écoles privées à 20 000 €.</>} note={"même si elles existent\naussi en Italie"} noteY={1090} next="raison 2" />
 );
 const R2: React.FC = () => (
-  <Reason n={2} size={124} title={<>Admission,<br />cours et examens<br /><Mark>en anglais.</Mark></>} text={<>Toute la formation, du concours<br />au diplôme, se fait en anglais.</>} note={"team espagnol LV2 ?\nmoi aussi, et pourtant\nme voilà"} noteXY={[90, 1060]} next="raison 3">
-    <Stamp cx={800} cy={1040} r={170} rot={-12} top="ADMISSION · COURS" mid="EN" bottom="EXAMENS" />
-  </Reason>
+  <Reason n={2} size={140} lines={4} title={<>Admission,<br />cours et<br />examens<br /><Mark>en anglais.</Mark></>} text={<>Du concours au diplôme.</>} note={"team espagnol LV2 ?\nmoi aussi, et pourtant\nme voilà"} noteY={1040} next="raison 3" />
 );
 const R3: React.FC = () => (
-  <Reason n={3} title={<>Un cursus<br />de 6 ans,<br /><Outline w={3}>reconnu</Outline></>} text={<>En Europe et dans d’autres pays :<br /><Mark rot={0.8}>360 CFU / ECTS</Mark>.</>} note={"diplôme de Medical\nDoctor, M.D."} noteXY={[90, 1160]} next="raison 4">
-    {/* diplôme roulé avec ruban */}
-    <Paper x={560} y={960} w={430} h={300} rot={-6} seed={61} fill={SHEET} tornEdges={false}>
-      <rect x={24} y={24} width={382} height={252} fill="none" stroke={INK} strokeOpacity={0.35} strokeWidth={2} />
-      <text x={215} y={92} textAnchor="middle" fontFamily={SERIF} fontSize={30} fill={INK}>Medical Doctor</text>
-      <text x={215} y={140} textAnchor="middle" fontFamily={SERIF} fontSize={56} fill={INK}>M.D.</text>
-      {[0, 1, 2, 3, 4, 5].map((k) => <g key={k}><rect x={82 + k * 46} y={176} width={34} height={34} fill={k < 6 ? MINT : "none"} stroke={INK} strokeOpacity={0.5} strokeWidth={1.6} /><text x={99 + k * 46} y={199} textAnchor="middle" fontFamily={SANS} fontWeight={700} fontSize={18} fill={INK}>{k + 1}</text></g>)}
-      <text x={215} y={246} textAnchor="middle" fontFamily={SANS} fontSize={18} fill={MUTED}>6 années · 360 crédits</text>
-      <circle cx={360} cy={232} r={34} fill={BROWN} /><path d="M 344 262 L 336 300 L 352 290 L 362 304 L 366 264" fill={BROWN} />
-    </Paper>
-  </Reason>
+  <Reason n={3} lines={3} title={<>Un cursus<br />de 6 ans,<br /><Mark>reconnu.</Mark></>} text={<>En Europe et dans d’autres pays.<br /><b style={{ fontWeight: 700 }}>360 CFU / ECTS</b>.</>} note={"diplôme de Medical\nDoctor, M.D."} noteY={1040} next="raison 4" />
 );
 const R4: React.FC = () => (
-  <Reason n={4} title={<>Admission<br /><Mark>avant</Mark> la rentrée<br /><Outline w={3}>de 1re année</Outline></>} text={<>Une fois admis·e, ta place est à toi<br />pour tout le cursus.</>} note={"pas le stress\ndu PASS/LAS\npendant un an"} noteXY={[90, 1120]} next="raison 5">
-    {/* deux billets : avant / après */}
-    <Paper x={560} y={920} w={420} h={150} rot={-4} seed={71} fill={SHEET} tornEdges={false}>
-      <text x={30} y={62} fontFamily={SANS} fontWeight={700} fontSize={24} fill={MUTED}>SEPT. · CONCOURS</text>
-      <text x={30} y={118} fontFamily={SERIF} fontSize={56} fill={INK}>Admis·e</text>
-      <line x1={300} y1={16} x2={300} y2={134} stroke={INK} strokeOpacity={0.35} strokeWidth={2} strokeDasharray="6 8" />
-      <text x={360} y={94} textAnchor="middle" fontFamily={SERIF} fontSize={52} fill={INK}>1</text>
-    </Paper>
-    <Paper x={600} y={1110} w={380} h={150} rot={3} seed={73} fill={MINT} tornEdges={false}>
-      <text x={30} y={62} fontFamily={SANS} fontWeight={700} fontSize={24} fill={INK} opacity={0.6}>PUIS · RENTRÉE</text>
-      <text x={30} y={118} fontFamily={SERIF} fontSize={56} fill={INK}>1re année</text>
-    </Paper>
-  </Reason>
+  <Reason n={4} size={140} lines={5} title={<>Admission<br /><Mark>avant</Mark> la<br />rentrée de<br />première année.</>} text={<>Pas une année entière à risquer ta place.</>} note={"pas le stress du\nPASS/LAS pendant un an"} noteY={1080} next="raison 5" />
 );
 const R5: React.FC = () => (
   <AbsoluteFill><Grid />
-    <div style={{ position: "absolute", left: 76, top: 40, font: `400 220px/1 ${SERIF}`, letterSpacing: "-0.04em" }}><Outline w={3}>5</Outline></div>
-    <div style={{ position: "absolute", left: 84, top: 270, font: `400 118px/0.92 ${SERIF}`, letterSpacing: "-0.035em", color: INK }}>Admission via<br />un concours<br /><Outline w={3}>unique</Outline></div>
-    <div style={{ position: "absolute", left: 90, top: 650, font: `400 36px/1.4 ${SANS}`, color: INK, width: 470 }}>L’IMAT, une fois par an.<br />Cette année :</div>
-    {/* page de calendrier arrachée */}
-    <Paper x={620} y={560} w={340} h={430} rot={5} seed={81} fill="#FBFAF6">
-      <rect x={18} y={0} width={304} height={18} fill={INK} opacity={0.75} />
-      <rect x={0} y={34} width={340} height={66} fill={BROWN} />
-      <text x={170} y={77} textAnchor="middle" fontFamily={SANS} fontWeight={700} fontSize={24} letterSpacing={5} fill={PAPER}>SEPTEMBRE 2026</text>
-      <text x={170} y={142} textAnchor="middle" fontFamily={SANS} fontWeight={700} fontSize={22} letterSpacing={5} fill={MUTED}>MARDI</text>
-      <text x={170} y={330} textAnchor="middle" fontFamily={SERIF} fontSize={220} fill={INK}>29</text>
-    </Paper>
-    <Pen>{[[0.95, 6], [0.98, 4.4], [1, 2.8]].map(([e, w], i) => <path key={i} d={ellPath(798, 780, 270, 200, 5, 3)} pathLength={1} strokeWidth={w} strokeDasharray={`${e} 2`} />)}</Pen>
-    <Hand x={96} y={800} size={56} rot={-5}>{"c’est pas\ntrop tard !"}</Hand>
-    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 400, background: BROWN }}>
-      <div style={{ position: "absolute", left: 90, top: 70, font: `600 36px/1.2 ${SANS}`, color: MINT }}>Par où commencer ?</div>
-      <div style={{ position: "absolute", left: 86, top: 130, font: `400 92px/1 ${SERIF}`, letterSpacing: "-0.02em", color: PAPER }}>Toutes les infos sur<br /><Outline w={2.4} color={PAPER}>medecineourien.com</Outline></div>
+    <div style={{ position: "absolute", left: 90, top: 96, font: `400 52px/1 ${SERIF}`, color: INK }}>5<span style={{ color: MUTED }}> / 5</span></div>
+    <div style={{ position: "absolute", left: 84, top: 210, font: `400 150px/0.92 ${SERIF}`, letterSpacing: "-0.035em", color: INK }}>Un concours<br /><Mark>unique.</Mark></div>
+    <div style={{ position: "absolute", left: 90, top: 530, font: `400 44px/1.4 ${SANS}`, color: INK, width: 880 }}>L’IMAT, une fois par an.<br />Cette année : <b style={{ fontWeight: 700 }}>le 29 septembre 2026</b>.</div>
+    <Hand x={90} y={720} size={60}>c’est pas trop tard !</Hand>
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 520, background: BROWN }}>
+      <div style={{ position: "absolute", left: 90, top: 90, font: `600 40px/1.2 ${SANS}`, color: MINT }}>Par où commencer ?</div>
+      <div style={{ position: "absolute", left: 86, top: 160, font: `400 104px/1 ${SERIF}`, letterSpacing: "-0.02em", color: PAPER }}>Toutes les infos sur<br />medecineourien.com</div>
     </div>
     <Grain />
   </AbsoluteFill>
