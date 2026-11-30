@@ -45,7 +45,7 @@ function mv(t: number, t0: number, t1: number, a: number, b: number) {
 }
 
 /* Saut : élan (écrasé), vol (étiré verticalement), réception (écrasé, rebond). */
-function jump(t: number, t0: number, T: number, H: number) {
+export function jump(t: number, t0: number, T: number, H: number) {
   const pre = -0.22 * bump(t, t0 - 0.22, t0 + 0.04);
   if (t < t0) return { h: 0, dy: pre };
   const u = (t - t0) / T;

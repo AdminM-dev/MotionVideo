@@ -5,6 +5,7 @@ import { Sequence } from "./Sequence";
 import { Story } from "./Story";
 import { Opening } from "./Opening";
 import { PlanchePoint, POINT_DURATION } from "./planches/Point";
+import { PlancheEmotions, EMOTIONS_DURATION } from "./planches/Emotions";
 
 export const Root: React.FC = () => (
   <>
@@ -14,5 +15,6 @@ export const Root: React.FC = () => (
     <Composition id="Opening" component={Opening} durationInFrames={702} fps={30} width={1080} height={1920} />
     <Composition id="OpeningWide" component={Opening} durationInFrames={702} fps={30} width={1920} height={1080} />
     <Composition id="PlanchePoint" component={PlanchePoint} durationInFrames={POINT_DURATION} fps={30} width={1080} height={1920} />
+    <Composition id="PlancheEmotions" component={PlancheEmotions} durationInFrames={EMOTIONS_DURATION} fps={30} width={1080} height={1920} />
   </>
 );
