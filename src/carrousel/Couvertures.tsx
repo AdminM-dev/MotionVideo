@@ -72,20 +72,50 @@ const C: React.FC = () => {
   );
 };
 
-/* D — le mélange : titre (A), silhouette coupée par le bord (C), accroche qui annonce la suite (B) */
+/* D — le mélange, travaillé : la carte est un papier charbon découpé (marge de papier, fibres, trame, ombre douce),
+   les villes en points, le post-it décollé, le grain sur tout. */
 const D: React.FC = () => {
   const s = 0.86, cx = 1525, cy = 1225;
+  const V = (EU as any).villes as Record<string, [number, number, number]>;
+  const T = `translate(880 1190) scale(${s}) translate(${-cx} ${-cy})`;
   return (
     <AbsoluteFill><Grid />
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
-        <g transform={`translate(880 1190) scale(${s}) translate(${-cx} ${-cy})`}><path d={EU.italy} fill={INK} /></g>
+        <defs>
+          <filter id="shd" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation={14} /></filter>
+          <filter id="fib"><feTurbulence type="fractalNoise" baseFrequency="0.01 0.16" numOctaves={3} seed={6} /><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.11 0" /><feComposite in2="SourceGraphic" operator="in" /></filter>
+          <filter id="edge"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves={2} seed={4} /><feDisplacementMap in="SourceGraphic" scale={4} /></filter>
+          <pattern id="dots" patternUnits="userSpaceOnUse" width={11} height={11} patternTransform="rotate(28)"><circle cx={5.5} cy={5.5} r={2.2} fill="#FDFCFB" opacity={0.13} /></pattern>
+          <clipPath id="it"><path d={EU.italy} transform={T} /></clipPath>
+        </defs>
+        {/* ombre douce : le papier est légèrement soulevé */}
+        <g transform="translate(14 22)" opacity={0.28} filter="url(#shd)"><path d={EU.italy} transform={T} fill={INK} /></g>
+        {/* marge de papier découpée aux ciseaux */}
+        <g filter="url(#edge)"><path d={EU.italy} transform={T} fill="#FDFCFB" stroke="#FDFCFB" strokeWidth={12 / s} strokeLinejoin="round" /></g>
+        <path d={EU.italy} transform={T} fill={INK} />
+        <g clipPath="url(#it)">
+          <rect width={W} height={H} fill={INK} filter="url(#fib)" />
+          {/* trame plus dense vers le haut gauche : du relief sans dégradé */}
+          <rect x={0} y={0} width={W} height={H} fill="url(#dots)" />
+        </g>
+        {/* les villes */}
+        <g transform={T}>{Object.entries(V).map(([k, [x, y, n]]) => <g key={k}>
+          <circle cx={x} cy={y} r={8 / s} fill={YELLOW} />{n > 1 && <circle cx={x + 13 / s} cy={y - 8 / s} r={8 / s} fill={YELLOW} stroke={INK} strokeWidth={2 / s} />}
+        </g>)}</g>
       </svg>
-      <div style={{ position: "absolute", left: 88, top: 150, font: `400 170px/0.9 ${SERIF}`, letterSpacing: "-0.035em", color: INK }}>
-        Médecine<br />en anglais,<br /><Outline w={3.2}>en Italie</Outline>
+      <div style={{ position: "absolute", left: 80, top: 110, font: `400 212px/0.88 ${SERIF}`, letterSpacing: "-0.04em", color: INK }}>
+        Médecine<br />en anglais,<br /><Outline w={3.6}>en Italie</Outline>
       </div>
-      <div style={{ position: "absolute", left: 650, top: 905, width: 230, height: 140, background: YELLOW, transform: "rotate(7deg)", boxShadow: "0 16px 20px -12px rgba(42,42,39,.45), 0 1px 2px rgba(42,42,39,.15)", display: "flex", alignItems: "center", justifyContent: "center", font: `400 64px/1 ${HAND}`, color: BLUE }}>2026</div>
-      <Hand x={96} y={900} size={64} rot={-4}>{"les 3 chiffres\nà retenir"}</Hand>
-      <Arrow d="M 150 1060 C 190 1120 300 1140 420 1120" tip={[420, 1120]} ang={-10} />
+      {/* post-it : coin bas qui se décolle */}
+      <div style={{ position: "absolute", left: 650, top: 960, width: 240, height: 150, transform: "rotate(7deg)" }}>
+        <div style={{ position: "absolute", inset: 0, background: YELLOW, clipPath: "polygon(0 0, 100% 0, 100% 78%, 86% 100%, 0 100%)", boxShadow: "none" }} />
+        <div style={{ position: "absolute", right: 0, bottom: 0, width: "14%", height: "22%", background: "#A9D2C5", clipPath: "polygon(100% 0, 0 100%, 0 0)" }} />
+        <div style={{ position: "absolute", left: 6, right: 6, bottom: -16, height: 24, background: "rgba(42,42,39,.28)", filter: "blur(9px)", zIndex: -1, transform: "rotate(-1deg)" }} />
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", font: `400 66px/1 ${HAND}`, color: BLUE }}>2026</div>
+      </div>
+      <Hand x={96} y={930} size={64} rot={-4}>{"les 3 chiffres\nà retenir"}</Hand>
+      <Arrow d="M 150 1090 C 190 1150 300 1170 420 1150" tip={[420, 1150]} ang={-10} />
+      <svg width={W} height={H} style={{ position: "absolute", inset: 0, mixBlendMode: "multiply" }}><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves={2} seed={4} /><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.2  0 0 0 0 0.18  0 0 0 0.08 0" /></filter><rect width={W} height={H} filter="url(#grain)" /></svg>
     </AbsoluteFill>
   );
 };
