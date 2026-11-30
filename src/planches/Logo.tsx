@@ -48,16 +48,18 @@ function dropPath(t: number) {
   const br = BRAKES.reduce((s, te) => s + ring(t, te, -0.1, 5, 2.5), 0);
   const w3 = [...LANDS, ...BRAKES].reduce((s, te) => s + ring(t, te, 0.05, 4, 3.5), 0);
   const idle = Math.sin((TAU * t) / 2.4);
+  // vie : rond parfait et immobile à sa place dans le logo
+  const life = Math.min(cl((t - 1.75) / 0.25), 1 - cl((t - 7.3) / 0.5));
   const cy = GROUND - p.h - R;
   const pts: [number, number][] = [];
   for (let i = 0; i < 120; i++) {
     const th = (i / 120) * TAU;
     const c2v = Math.cos(2 * (th - Math.PI / 2));
     const c = Math.cos(th - back);
-    let r = 1 + (sq + (air ? 0 : 0.02 * idle)) * c2v + br * Math.cos(2 * th) + w3 * Math.cos(3 * th);
+    let r = 1 + (sq + (air ? 0 : 0.02 * idle * life)) * c2v + br * Math.cos(2 * th) + w3 * Math.cos(3 * th);
     r *= 1 + 1.1 * k * Math.max(0, c) ** 4 - 0.12 * k * Math.max(0, -c);
-    r *= 1 + 0.018 * Math.sin(3 * th + t * 2.1);
-    if (!air) r *= 1 - 0.05 * c2v;
+    r *= 1 + 0.018 * life * Math.sin(3 * th + t * 2.1);
+    if (!air) r *= 1 - 0.05 * life * c2v;
     let py = cy + R * r * Math.sin(th);
     if (!air) py = Math.min(py, GROUND);
     pts.push([p.x + R * r * Math.cos(th), py]);
