@@ -226,10 +226,10 @@ const Bibli: React.FC = () => (
     <Book v={VOLS[1]} x={570} y={80} rot={3} />
     <Book v={VOLS[2]} x={80} y={820} rot={3} />
     <Book v={VOLS[3]} x={580} y={790} rot={-3} />
-    <div style={{ position: "absolute", left: 0, right: 0, top: 560, height: 300, background: BROWN, transform: "rotate(-2deg)", transformOrigin: "50% 50%", boxShadow: "0 18px 26px -16px rgba(42,42,39,.5)" }}>
-      <div style={{ position: "absolute", left: 90, top: 34, font: `400 108px/1 ${SERIF}`, letterSpacing: "-0.02em", color: PAPER, whiteSpace: "nowrap" }}>Bibliothèque</div>
-      <div style={{ position: "absolute", left: 92, top: 150, font: `400 62px/1 ${SERIF}`, letterSpacing: "-0.01em", color: PAPER, whiteSpace: "nowrap" }}>d’infos gratuites<Dot size={62} /></div>
-      <div style={{ position: "absolute", left: 94, top: 232, font: `600 42px/1 ${SANS}`, color: MINT }}>sur medecineourien.com</div>
+    <div style={{ position: "absolute", left: -20, right: -20, top: 500, height: 440, background: BROWN, transform: "rotate(-2deg)", transformOrigin: "50% 50%", boxShadow: "0 18px 26px -16px rgba(42,42,39,.5)" }}>
+      <div style={{ position: "absolute", left: 110, top: 50, font: `400 88px/0.98 ${SERIF}`, letterSpacing: "-0.025em", color: PAPER, whiteSpace: "nowrap" }}>Prêt·e à ouvrir un<br />nouveau chapitre ?</div>
+      <div style={{ position: "absolute", left: 112, top: 272, font: `600 40px/1.3 ${SANS}`, color: MINT }}>Bibliothèque d’infos gratuites</div>
+      <div style={{ position: "absolute", left: 112, top: 326, font: `600 48px/1.2 ${SANS}`, color: PAPER }}>sur medecineourien.com</div>
     </div>
     <Grain />
   </AbsoluteFill>
