@@ -7,6 +7,7 @@ import { Opening } from "./Opening";
 import { PlanchePoint, POINT_DURATION } from "./planches/Point";
 import { PlancheEmotions, EMOTIONS_DURATION } from "./planches/Emotions";
 import { LogoTest } from "./planches/LogoTest";
+import { CarteMer } from "./planches/Carte";
 import { PlancheLogo, LOGO_DURATION } from "./planches/Logo";
 import { PlancheGouttes, GOUTTES_DURATION } from "./planches/Gouttes";
 import { PlancheGoutte, GOUTTE_DURATION } from "./planches/Goutte";
@@ -24,5 +25,6 @@ export const Root: React.FC = () => (
     <Composition id="LogoTest" component={LogoTest} defaultProps={{ fs: 240, dx: 0, dy: 0 }} durationInFrames={1} fps={30} width={1100} height={500} />
     <Composition id="PlancheGouttes" component={PlancheGouttes} durationInFrames={GOUTTES_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="PlancheLogo" component={PlancheLogo} durationInFrames={LOGO_DURATION} fps={30} width={1080} height={1920} />
+    <Composition id="CarteMer" component={CarteMer} defaultProps={{ sea: "lignes" as const, cx: 1080, cy: 890, s: 0.5 }} durationInFrames={1} fps={30} width={1080} height={1920} />
   </>
 );
