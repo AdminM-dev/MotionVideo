@@ -114,8 +114,8 @@ const Reason: React.FC<{ n: number; title: React.ReactNode; size?: number; lines
 
 /* ---------- les images ---------- */
 const Cover: React.FC = () => {
-  const s = 0.6, cx = 1525, cy = 1225;
-  const T = `translate(790 1150) scale(${s}) translate(${-cx} ${-cy})`;
+  const s = 0.56, cx = 1525, cy = 1225;
+  const T = `translate(860 1250) scale(${s}) translate(${-cx} ${-cy})`;
   return (
     <AbsoluteFill><Grid />
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
@@ -131,17 +131,16 @@ const Cover: React.FC = () => {
         <path d={EU.italy} transform={T} fill={INK} />
         <g clipPath="url(#it)"><rect width={W} height={H} fill={INK} filter="url(#fib)" /><rect width={W} height={H} fill="url(#dots)" /></g>
       </svg>
-      <div style={{ position: "absolute", left: 80, top: 90, font: `400 280px/0.85 ${SERIF}`, letterSpacing: "-0.05em", color: INK }}>5</div>
-      <div style={{ position: "absolute", left: 82, top: 340, font: `400 150px/0.9 ${SERIF}`, letterSpacing: "-0.04em", color: INK }}>
-        raisons de faire<br />médecine<br /><Outline w={3.2}>en Italie</Outline><Dot size={150} />
+      <div style={{ position: "absolute", left: 82, top: 110, font: `400 178px/0.9 ${SERIF}`, letterSpacing: "-0.04em", color: INK }}>
+        5 raisons<br />de faire<br />médecine<br /><Outline w={3.4}>en Italie</Outline><Dot size={178} />
       </div>
-      <div style={{ position: "absolute", left: 560, top: 140, width: 230, height: 140, transform: "rotate(6deg)" }}>
+      <div style={{ position: "absolute", left: 700, top: 140, width: 230, height: 140, transform: "rotate(8deg)" }}>
         <div style={{ position: "absolute", left: 6, right: 6, bottom: -14, height: 22, background: "rgba(42,42,39,.28)", filter: "blur(9px)", transform: "rotate(-1deg)" }} />
         <div style={{ position: "absolute", inset: 0, background: MINT, clipPath: "polygon(0 0, 100% 0, 100% 78%, 86% 100%, 0 100%)" }} />
         <div style={{ position: "absolute", right: 0, bottom: 0, width: "14%", height: "22%", background: MINT_D, clipPath: "polygon(100% 0, 0 100%, 0 0)" }} />
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", font: `400 64px/1 ${HAND}`, color: BLUE }}>2026</div>
       </div>
-      <Hand x={90} y={930} size={58} rot={-4}>{"je te partage\nle secret le mieux\ngardé d’Europe"}</Hand>
+      <Hand x={88} y={930} size={58} rot={-4}>{"je te partage\nle secret le mieux\ngardé d’Europe"}</Hand>
       <Pen><path d="M 300 1150 C 340 1210 430 1230 520 1214" /><path d={head([520, 1214], -8)} /></Pen>
       <Grain />
     </AbsoluteFill>
