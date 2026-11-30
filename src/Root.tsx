@@ -8,6 +8,7 @@ import { PlanchePoint, POINT_DURATION } from "./planches/Point";
 import { PlancheEmotions, EMOTIONS_DURATION } from "./planches/Emotions";
 import { LogoTest } from "./planches/LogoTest";
 import { CarteMer } from "./planches/Carte";
+import { PlancheAccessoires, ACCESSOIRES_DURATION } from "./planches/Accessoires";
 import { PlancheCollage, COLLAGE_DURATION } from "./planches/Collage";
 import { PlancheTransitions, TRANSITIONS_DURATION } from "./planches/Transitions";
 import { PlancheParcours, PARCOURS_DURATION } from "./planches/Parcours";
@@ -42,5 +43,6 @@ export const Root: React.FC = () => (
     <Composition id="PlancheParcours" component={PlancheParcours} durationInFrames={PARCOURS_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="PlancheTransitions" component={PlancheTransitions} durationInFrames={TRANSITIONS_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="PlancheCollage" component={PlancheCollage} durationInFrames={COLLAGE_DURATION} fps={30} width={1080} height={1920} />
+    <Composition id="PlancheAccessoires" component={PlancheAccessoires} durationInFrames={ACCESSOIRES_DURATION} fps={30} width={1080} height={1920} />
   </>
 );
