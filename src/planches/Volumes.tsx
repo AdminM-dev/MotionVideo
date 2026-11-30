@@ -89,12 +89,12 @@ const ELL = "M 300 150 C 340 118 300 108 196 112 C 96 116 22 132 26 168 C 30 206
 /* ellipse ajustée à un rectangle (cx, cy, largeur, hauteur, rotation), trait d'épaisseur constante à l'écran */
 const Pen: React.FC<{ p: number; seed: number; box: [number, number, number, number, number]; id: string; disp?: number; w?: number; from?: number }> = ({ p, seed, box, id, disp = 3.2, w = 1, from = 0 }) => {
   if (p <= from + 0.001) return null;
-  const [cx, cy, w, h, r] = box;
+  const [cx, cy, bw, bh, r] = box;
   const seg = (end: number, sw: number) => <path d={ELL} pathLength={1} fill="none" stroke={PEN} strokeWidth={sw * w} vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeDasharray={`0 ${from} ${Math.max(0, end - from)} 2`} />;
   return (
     <g>
       <filter id={id} x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves={2} seed={seed % 6} /><feDisplacementMap in="SourceGraphic" scale={disp} /></filter>
-      <g filter={`url(#${id})`}><g transform={`translate(${cx} ${cy}) rotate(${r}) scale(${w / 330} ${h / 106}) translate(-187 -161)`}>{seg(p - 0.06, 5.5)}{seg(p - 0.025, 4)}{seg(p, 2.4)}</g></g>
+      <g filter={`url(#${id})`}><g transform={`translate(${cx} ${cy}) rotate(${r}) scale(${bw / 330} ${bh / 106}) translate(-187 -161)`}>{seg(p - 0.06, 5.5)}{seg(p - 0.025, 4)}{seg(p, 2.4)}</g></g>
     </g>
   );
 };
