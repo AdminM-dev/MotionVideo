@@ -8,6 +8,7 @@ import { PlanchePoint, POINT_DURATION } from "./planches/Point";
 import { PlancheEmotions, EMOTIONS_DURATION } from "./planches/Emotions";
 import { LogoTest } from "./planches/LogoTest";
 import { CarteMer } from "./planches/Carte";
+import { PlancheCroquis, CROQUIS_DURATION } from "./planches/NavigateurCroquis";
 import { PlancheNavigateur, NAV_DURATION } from "./planches/Navigateur";
 import { PlancheStyles, STYLES_DURATION } from "./planches/StylesObjets";
 import { PlancheAccessoires, ACCESSOIRES_DURATION } from "./planches/Accessoires";
@@ -48,5 +49,6 @@ export const Root: React.FC = () => (
     <Composition id="PlancheAccessoires" component={PlancheAccessoires} durationInFrames={ACCESSOIRES_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="PlancheStyles" component={PlancheStyles} durationInFrames={STYLES_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="PlancheNavigateur" component={PlancheNavigateur} durationInFrames={NAV_DURATION} fps={30} width={1080} height={1920} />
+    <Composition id="PlancheCroquis" component={PlancheCroquis} defaultProps={{ look: "doodle" as const }} durationInFrames={CROQUIS_DURATION} fps={30} width={1080} height={1920} />
   </>
 );
