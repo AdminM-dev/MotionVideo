@@ -86,33 +86,34 @@ function fall(t: number, t0: number) {
 }
 
 /* ---- annotation au stylo (celle qui a plu) ---- */
-/* ellipse à la Moran : ~1,3 tour, le trait déborde et repasse sans se refermer (dans une boîte 330 × 106 centrée sur 187, 161) */
-const ELL = (() => {
+/* ellipse à la Moran : ~1,2 tour, le trait déborde et repasse sans se refermer.
+   Les points sont calculés directement dans la boîte (sans transformation) pour que le tracé reste juste. */
+function ellPath(cx: number, cy: number, w: number, h: number, rot: number) {
+  const N = 120, turns = 1.22, a0 = -0.5, cr = Math.cos((rot * Math.PI) / 180), sr = Math.sin((rot * Math.PI) / 180);
   const pts: string[] = [];
-  const N = 110, turns = 1.22, a0 = -0.5;
   for (let i = 0; i <= N; i++) {
     const u = i / N, a = a0 - u * turns * Math.PI * 2;
-    const rx = 165 * (0.97 + 0.04 * Math.sin(u * 7.3) + 0.09 * u), ry = 53 * (0.97 + 0.05 * Math.cos(u * 5.1) + 0.1 * u);
-    pts.push(`${(187 + 6 * u + rx * Math.cos(a)).toFixed(1)} ${(161 - 7 * u + ry * Math.sin(a)).toFixed(1)}`);
+    const rx = (w / 2) * (0.97 + 0.04 * Math.sin(u * 7.3) + 0.09 * u), ry = (h / 2) * (0.97 + 0.05 * Math.cos(u * 5.1) + 0.1 * u);
+    const x = 0.02 * w * u + rx * Math.cos(a), y = -0.05 * h * u + ry * Math.sin(a);
+    pts.push(`${(cx + x * cr - y * sr).toFixed(1)} ${(cy + x * sr + y * cr).toFixed(1)}`);
   }
   return "M " + pts.join(" L ");
-})();
-/* ellipse ajustée à un rectangle (cx, cy, largeur, hauteur, rotation), trait d'épaisseur constante à l'écran */
-const Pen: React.FC<{ p: number; seed: number; box: [number, number, number, number, number]; id: string; disp?: number; w?: number; from?: number }> = ({ p, seed, box, id, disp = 3.2, w = 1, from = 0 }) => {
+}
+const Pen: React.FC<{ p: number; seed: number; box: [number, number, number, number, number]; id: string; disp?: number; w?: number; from?: number; k?: number }> = ({ p, seed, box, id, disp = 3.2, w = 1, from = 0, k = 1 }) => {
   if (p <= from + 0.001) return null;
-  const [cx, cy, bw, bh, r] = box;
-  const seg = (end: number, sw: number) => <path d={ELL} pathLength={1} fill="none" stroke={PEN} strokeWidth={sw * w} vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeDasharray={`0 ${from} ${Math.max(0, end - from)} 2`} />;
+  const d = ellPath(...box);
+  const seg = (end: number, sw: number) => <path d={d} pathLength={1} fill="none" stroke={PEN} strokeWidth={(sw * w) / k} strokeLinecap="round" strokeDasharray={`0 ${from} ${Math.max(0, end - from)} 2`} />;
   return (
     <g>
       <filter id={id} x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves={2} seed={Math.floor(seed / 3) % 6} result="lo" /><feDisplacementMap in="SourceGraphic" in2="lo" scale={disp} result="boil" /><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={1} seed={3} result="hi" /><feDisplacementMap in="boil" in2="hi" scale={1.6} /></filter>
-      <g filter={`url(#${id})`}><g transform={`translate(${cx} ${cy}) rotate(${r}) scale(${bw / 330} ${bh / 106}) translate(-187 -161)`}>{seg(p - 0.05, 3.6)}{seg(p - 0.02, 2.8)}{seg(p, 2)}</g></g>
+      <g filter={`url(#${id})`}>{seg(p - 0.05, 3.6)}{seg(p - 0.02, 2.8)}{seg(p, 2)}</g>
     </g>
   );
 };
 
 /* flèche courbe tracée de la base vers la pointe (pointe ouverte en dernier) + mot manuscrit lettre par lettre */
 const ARROW = "M 560 1392 C 640 1404 760 1388 812 1300";
-const Arrow: React.FC<{ p: number; from: number; word: number; seed: number }> = ({ p, from, word, seed }) => {
+const Arrow: React.FC<{ p: number; from: number; word: number; seed: number; k: number }> = ({ p, from, word, seed, k }) => {
   const txt = "ton histoire";
   const n = Math.floor(word * txt.length);
   if (p <= 0 && n === 0) return null;
@@ -122,8 +123,8 @@ const Arrow: React.FC<{ p: number; from: number; word: number; seed: number }> =
       <filter id="arw" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves={2} seed={Math.floor(seed / 3) % 6} /><feDisplacementMap in="SourceGraphic" scale={2.4} /></filter>
       <g filter="url(#arw)" opacity={1 - from}>
         <text x={372} y={1402} fontFamily={HAND} fontSize={38} fill={PEN}>{txt.slice(0, n)}</text>
-        {p > 0 && <path d={ARROW} pathLength={1} fill="none" stroke={PEN} strokeWidth={2.4} vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeDasharray={`${Math.min(p, 1)} 2`} />}
-        {head > 0 && <path d={`M ${812 - 22 * head} ${1300 + 6 * head} L 812 1300 L ${812 - 2 * head} ${1300 + 24 * head}`} fill="none" stroke={PEN} strokeWidth={2.4} vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />}
+        {p > 0 && <path d={ARROW} pathLength={1} fill="none" stroke={PEN} strokeWidth={2.4 / k} strokeLinecap="round" strokeDasharray={`${Math.min(p, 1)} 2`} />}
+        {head > 0 && <path d={`M ${812 - 22 * head} ${1300 + 6 * head} L 812 1300 L ${812 - 2 * head} ${1300 + 24 * head}`} fill="none" stroke={PEN} strokeWidth={2.4 / k} strokeLinecap="round" strokeLinejoin="round" />}
       </g>
     </g>
   );
@@ -259,7 +260,7 @@ export const PlancheVolumes: React.FC = () => {
                         <rect x={0} y={0} width={CW} height={CH} fill={PAPER} stroke={INK} strokeOpacity={0.18} strokeWidth={1.2} />
                         <g opacity={textA} transform={`translate(0 ${(1 - textA) * 4})`}><text x={24} y={62} fontFamily={SANS} fontWeight={500} fontSize={17} fill={INK}>Un nouveau</text></g>
                         <g opacity={cl(textB * 1.5)}><text x={22} y={104} fontFamily={SERIF} fontSize={42} letterSpacing={-1} fill={INK}>chapitre.</text></g>
-                        <Pen p={ez(t, 12.2, 13.0, Easing.bezier(0.35, 0, 0.2, 1))} seed={seed} box={[108, 99, 222, 54, -2]} id="pen2" disp={1.4} w={2.3} />
+                        <Pen p={ez(t, 12.2, 13.0, Easing.bezier(0.35, 0, 0.2, 1))} seed={seed} box={[108, 99, 222, 54, -2]} id="pen2" disp={1.4} w={2.3} k={c.s} />
                         {/* la couverture qui s'ouvre (pli depuis le coin) */}
                         {co.rest.length > 2 && <g><clipPath id="coverRest"><polygon points={pts(co.rest)} /></clipPath><g clipPath="url(#coverRest)"><Cover i={i} /></g></g>}
                         {co.q && openK < 1 && <g><clipPath id="cv"><rect x={0} y={0} width={CW} height={CH} /></clipPath><g clipPath="url(#cv)"><line x1={co.q[0] - co.n![1] * 900} y1={co.q[1] + co.n![0] * 900} x2={co.q[0] + co.n![1] * 900} y2={co.q[1] - co.n![0] * 900} stroke={INK} strokeWidth={22} opacity={0.1 * Math.sin(Math.PI * openK)} filter="url(#soft)" /></g></g>}
@@ -271,9 +272,9 @@ export const PlancheVolumes: React.FC = () => {
               );
             })}
             <WindowShadow t={t} />
-            <Arrow p={ez(t, 7.75, 8.15, Easing.bezier(0.35, 0, 0.2, 1))} word={cl((t - 7.25) / 0.55)} from={ez(t, 8.2, 8.6, Easing.bezier(0.5, 0, 0.6, 1))} seed={seed} />
+            <Arrow p={ez(t, 7.75, 8.15, Easing.bezier(0.35, 0, 0.2, 1))} word={cl((t - 7.25) / 0.55)} from={ez(t, 8.2, 8.6, Easing.bezier(0.5, 0, 0.6, 1))} seed={seed} k={c.s} />
             {/* le stylo entoure le volume 04 */}
-            <Pen p={ez(t, 6.3, 7.2, Easing.bezier(0.35, 0, 0.2, 1))} from={ez(t, 8.2, 8.75, Easing.bezier(0.5, 0, 0.6, 1))} seed={seed} box={[V4.c[0] + 4, V4.c[1] - 4, CW + 70, CH + 60, V4.r - 3]} id="pen1" w={1.6} />
+            <Pen p={ez(t, 6.3, 7.2, Easing.bezier(0.35, 0, 0.2, 1))} from={ez(t, 8.2, 8.75, Easing.bezier(0.5, 0, 0.6, 1))} seed={seed} box={[V4.c[0] + 4, V4.c[1] - 4, CW + 70, CH + 60, V4.r - 3]} id="pen1" w={1.6} k={c.s} />
           </g>
           {/* goutte (60 px à l'écran) */}
           {dd.h > 0.5 && <ellipse cx={P0[0]} cy={P0[1]} rx={R * (1 - 0.3 * Math.min(1, hS / 160))} ry={R * 0.2} fill={INK} opacity={0.16 * cl(hS / 5)} style={{ filter: "blur(4px)" }} />}
