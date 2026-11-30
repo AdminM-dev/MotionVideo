@@ -8,6 +8,7 @@ import { PlanchePoint, POINT_DURATION } from "./planches/Point";
 import { PlancheEmotions, EMOTIONS_DURATION } from "./planches/Emotions";
 import { LogoTest } from "./planches/LogoTest";
 import { CarteMer } from "./planches/Carte";
+import { PlancheVolumes, VOLUMES_DURATION } from "./planches/Volumes";
 import { PlancheBibliotheque, BIBLIO_DURATION } from "./planches/Bibliotheque";
 import { PlancheQuadrillage, QUADRILLAGE_DURATION } from "./planches/Quadrillage";
 import { PlancheCarte, CARTE_DURATION } from "./planches/CarteAnim";
@@ -32,5 +33,6 @@ export const Root: React.FC = () => (
     <Composition id="PlancheCarte" component={PlancheCarte} durationInFrames={CARTE_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="PlancheQuadrillage" component={PlancheQuadrillage} durationInFrames={QUADRILLAGE_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="PlancheBibliotheque" component={PlancheBibliotheque} defaultProps={{ grain: false, tactile: false }} durationInFrames={BIBLIO_DURATION} fps={30} width={1080} height={1920} />
+    <Composition id="PlancheVolumes" component={PlancheVolumes} durationInFrames={VOLUMES_DURATION} fps={30} width={1080} height={1920} />
   </>
 );
