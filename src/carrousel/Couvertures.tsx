@@ -5,7 +5,8 @@ import EU from "../europe2.json";
 
 /* Trois couvertures, une idée chacune. Branding de l'ancien gabarit : blanc à carreaux, DM Serif, un mot en contour,
    Gochi Hand bleu, jaune. 1080 × 1440. */
-const INK = "#2A2A27", WHITE = "#FEFEFE", BLUE = "#2952A3", YELLOW = "#F4E27C";
+const INK = "#2A2A27", WHITE = "#FDFCFB", BLUE = "#22398C", YELLOW = "#BFE0D6";
+const UP: React.CSSProperties = { textTransform: "uppercase", transform: "scaleX(0.86)", transformOrigin: "0 0" };
 const W = 1080, H = 1440;
 
 const Grid: React.FC = () => (
@@ -32,11 +33,11 @@ const Arrow: React.FC<{ d: string; tip: [number, number]; ang: number; w?: numbe
 /* A — la typographie seule */
 const A: React.FC = () => (
   <AbsoluteFill><Grid />
-    <div style={{ position: "absolute", left: 88, top: 420, font: `400 196px/0.9 ${SERIF}`, letterSpacing: "-0.035em", color: INK }}>
+    <div style={{ position: "absolute", left: 88, top: 430, font: `400 150px/0.92 ${SERIF}`, letterSpacing: "-0.02em", color: INK, ...UP }}>
       Médecine<br />en anglais,<br /><Outline w={3.4}>en Italie</Outline>
     </div>
-    <Hand x={100} y={1040} size={72} rot={-4}>les chiffres 2026</Hand>
-    <Arrow d="M 640 1062 C 720 1040 800 1036 880 1052" tip={[880, 1052]} ang={10} />
+    <Hand x={100} y={1000} size={72} rot={-4}>les chiffres 2026</Hand>
+    <Arrow d="M 640 1022 C 720 1000 800 996 880 1012" tip={[880, 1012]} ang={10} />
   </AbsoluteFill>
 );
 
@@ -44,7 +45,7 @@ const A: React.FC = () => (
 const B: React.FC = () => (
   <AbsoluteFill><Grid />
     <div style={{ position: "absolute", left: 70, top: 250, font: `400 560px/0.8 ${SERIF}`, letterSpacing: "-0.05em", whiteSpace: "nowrap" }}><Outline w={4}>1 207</Outline></div>
-    <div style={{ position: "absolute", left: 96, top: 820, font: `400 96px/0.98 ${SERIF}`, letterSpacing: "-0.025em", color: INK }}>
+    <div style={{ position: "absolute", left: 96, top: 820, font: `400 78px/0.98 ${SERIF}`, letterSpacing: "-0.01em", color: INK, ...UP }}>
       places en médecine<br />en anglais, <span style={{ position: "relative", display: "inline-block" }}>
         <span style={{ position: "absolute", left: -10, right: -14, top: "48%", height: "44%", background: YELLOW, transform: "rotate(-1.2deg)" }} />
         <span style={{ position: "relative" }}>en Italie.</span></span>
@@ -63,7 +64,7 @@ const C: React.FC = () => {
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
         <g transform={`translate(780 ${1030}) scale(${s}) translate(${-cx} ${-cy})`}><path d={EU.italy} fill={INK} /></g>
       </svg>
-      <div style={{ position: "absolute", left: 88, top: 130, font: `400 156px/0.9 ${SERIF}`, letterSpacing: "-0.035em", color: INK }}>
+      <div style={{ position: "absolute", left: 88, top: 130, font: `400 124px/0.92 ${SERIF}`, letterSpacing: "-0.02em", color: INK, ...UP }}>
         Médecine<br />en anglais,<br /><Outline w={3}>en Italie</Outline>
       </div>
       <div style={{ position: "absolute", left: 470, top: 1080, width: 290, height: 176, background: YELLOW, transform: "rotate(-6deg)", boxShadow: "0 16px 20px -12px rgba(42,42,39,.45), 0 1px 2px rgba(42,42,39,.15)", display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", font: `400 52px/1.05 ${HAND}`, color: BLUE }}>les chiffres<br />2026</div>
