@@ -11,6 +11,7 @@ import { CarteMer } from "./planches/Carte";
 import { Carrousel } from "./carrousel/Carrousel";
 import { Volume } from "./carrousel/Volume";
 import { Panorama, PW, PH } from "./carrousel/Panorama";
+import { Couverture } from "./carrousel/Couvertures";
 import { PlancheAnime, ANIME_DURATION } from "./planches/Anime90";
 import { PlancheBic, BIC_DURATION } from "./planches/BicObjets";
 import { PlancheCroquis, CROQUIS_DURATION } from "./planches/NavigateurCroquis";
@@ -60,5 +61,6 @@ export const Root: React.FC = () => (
     <Composition id="Carrousel" component={Carrousel} defaultProps={{ post: "chiffres", i: 0 }} durationInFrames={1} fps={30} width={1080} height={1440} />
     <Composition id="Volume" component={Volume} defaultProps={{ post: "chiffres", i: 0 }} durationInFrames={1} fps={30} width={1080} height={1440} />
     <Composition id="Panorama" component={Panorama} durationInFrames={1} fps={30} width={PW} height={PH} />
+    <Composition id="Couverture" component={Couverture} defaultProps={{ v: "A" }} durationInFrames={1} fps={30} width={1080} height={1440} />
   </>
 );
