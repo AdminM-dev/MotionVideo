@@ -106,8 +106,65 @@ const Leaf: React.FC<{ k: number; front: React.ReactNode; back: React.ReactNode;
 };
 const Page: React.FC<{ children?: React.ReactNode }> = ({ children }) => <div style={{ position: "absolute", inset: 0, background: PAPER, boxShadow: "inset 0 0 0 1.5px rgba(42,42,39,.12)" }}>{children}</div>;
 
-export const PlancheBibliotheque: React.FC<{ grain?: boolean }> = ({ grain }) => {
-  const t = useCurrentFrame() / FPS;
+/* hasard déterministe pour la saccade */
+const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+/* ---- vraie page qui tourne : le coin bas-droit traverse la page, pli adouci ---- */
+type P = [number, number];
+function clipHalf(poly: P[], q: P, n: P, keepPositive: boolean): P[] {
+  const side = (p: P) => ((p[0] - q[0]) * n[0] + (p[1] - q[1]) * n[1]) * (keepPositive ? 1 : -1);
+  const out: P[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length], sa = side(a), sb = side(b);
+    if (sa >= 0) out.push(a);
+    if (sa * sb < 0) { const k = sa / (sa - sb); out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); }
+  }
+  return out;
+}
+const reflect = (p: P, q: P, n: P): P => { const d = 2 * ((p[0] - q[0]) * n[0] + (p[1] - q[1]) * n[1]); return [p[0] - d * n[0], p[1] - d * n[1]]; };
+const pts = (poly: P[]) => poly.map((p) => p.join(",")).join(" ");
+function curl(k: number) {
+  const W = BW, H = BH, page: P[] = [[0, 0], [W, 0], [W, H], [0, H]];
+  if (k <= 0) return { rest: page, flap: [] as P[], fold: null as null | [P, P] };
+  if (k >= 1) return { rest: [] as P[], flap: page.map((p) => [-p[0], p[1]] as P), fold: null };
+  const C: P = [W, H];
+  const M: P = [W - 2 * W * k, H - 0.22 * H * Math.sin(Math.PI * k)];
+  const q: P = [(C[0] + M[0]) / 2, (C[1] + M[1]) / 2];
+  const len = Math.hypot(C[0] - M[0], C[1] - M[1]) || 1;
+  const n: P = [(C[0] - M[0]) / len, (C[1] - M[1]) / len];
+  const rest = clipHalf(page, q, n, false);
+  const flap = clipHalf(page, q, n, true).map((p) => reflect(p, q, n));
+  const dir: P = [-n[1], n[0]];
+  return { rest, flap, fold: [[q[0] - dir[0] * 2000, q[1] - dir[1] * 2000], [q[0] + dir[0] * 2000, q[1] + dir[1] * 2000]] as [P, P] };
+}
+const CurlPages: React.FC<{ k1: number; k2: number }> = ({ k1, k2 }) => {
+  const a = curl(k1), b = curl(k2);
+  const back = "#F4F2ED";
+  const shadow = (c: ReturnType<typeof curl>, k: number, id: string) => c.fold && (
+    <g clipPath="url(#pg)"><line x1={c.fold[0][0]} y1={c.fold[0][1]} x2={c.fold[1][0]} y2={c.fold[1][1]} stroke={INK} strokeWidth={34} opacity={0.1 * Math.sin(Math.PI * k)} filter="url(#soft)" key={id} /></g>
+  );
+  return (
+    <svg width={BW} height={BH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+      <defs>
+        <clipPath id="pg"><rect x={0} y={0} width={BW} height={BH} /></clipPath>
+        <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={10} /></filter>
+      </defs>
+      {b.rest.length > 2 && <polygon points={pts(b.rest)} fill={PAPER} stroke={INK} strokeOpacity={0.12} strokeWidth={1.5} />}
+      {shadow(b, k2, "sb")}
+      {a.rest.length > 2 && <polygon points={pts(a.rest)} fill={PAPER} stroke={INK} strokeOpacity={0.12} strokeWidth={1.5} />}
+      {shadow(a, k1, "sa")}
+      {a.flap.length > 2 && <polygon points={pts(a.flap)} fill={back} stroke={INK} strokeOpacity={0.16} strokeWidth={1.5} strokeLinejoin="round" />}
+      {b.flap.length > 2 && <polygon points={pts(b.flap)} fill={back} stroke={INK} strokeOpacity={0.16} strokeWidth={1.5} strokeLinejoin="round" />}
+    </svg>
+  );
+};
+
+export const PlancheBibliotheque: React.FC<{ grain?: boolean; tactile?: boolean }> = ({ grain, tactile }) => {
+  const raw = useCurrentFrame() / FPS;
+  const t = tactile ? Math.floor(raw * 10) / 10 : raw; // 10 images/s en version tactile
+  const tick = Math.floor(raw * 6);
+  const jit = (i: number, a = 1.6) => (tactile ? { x: (rnd(tick + i * 31) - 0.5) * 2 * a, y: (rnd(tick + i * 57 + 3) - 0.5) * 2 * a, r: (rnd(tick + i * 91 + 7) - 0.5) * 0.7 } : { x: 0, y: 0, r: 0 });
+  const jb = jit(9, 1.4);
   const lib = t >= SWITCH;
   const mk = ez(t, 0.2, SWITCH, Easing.bezier(0.5, 0, 0.9, 0.6));
   const ms = logLerp(0.95, 60, mk);
@@ -152,15 +209,15 @@ export const PlancheBibliotheque: React.FC<{ grain?: boolean }> = ({ grain }) =>
           {(() => { const k = ez(t, SWITCH + 0.1, 4.0, OUT); const vw = 1080 / c.s, vh = 1920 / c.s;
             return <div style={{ position: "absolute", left: lerp(c.x - vw / 2 - 10, HL.x, k), top: lerp(c.y - vh / 2 - 10, HL.y, k), width: lerp(vw + 20, HL.w, k), height: lerp(vh + 20, HL.h, k), background: MINT, opacity: hlK }} />; })()}
           <div style={{ opacity: dim }}>
-            {VOLS.map((_, i) => (i === CHOSEN ? null : <SpineFace key={i} i={i} style={{ left: spineX(i), top: SHELF_Y - SH, transformOrigin: "50% 100%", transform: `scaleY(${grow(t, i)}) rotate(${wob(i)}deg)`, opacity: cl(grow(t, i) * 3) }} />))}
+            {VOLS.map((_, i) => (i === CHOSEN ? null : <SpineFace key={i} i={i} style={{ left: spineX(i), top: SHELF_Y - SH, transformOrigin: "50% 100%", transform: `translate(${jit(i).x}px, ${jit(i).y}px) scaleY(${grow(t, i)}) rotate(${wob(i) + jit(i).r}deg)`, opacity: cl(grow(t, i) * 3) }} />))}
             <div style={{ position: "absolute", left: X0 - 40 + (1 - shelfK) * 300, top: SHELF_Y, width: (4 * SW + 3 * GAP + 80) * shelfK, height: 16, background: INK }} />
           </div>
-          {!moving && <SpineFace i={CHOSEN} style={{ left: spineX(CHOSEN), top: SHELF_Y - SH, transformOrigin: "50% 100%", transform: `scaleY(${grow(t, CHOSEN)})`, opacity: cl(grow(t, CHOSEN) * 3) }} />}
+          {!moving && <SpineFace i={CHOSEN} style={{ left: spineX(CHOSEN), top: SHELF_Y - SH, transformOrigin: "50% 100%", transform: `translate(${jit(CHOSEN).x}px, ${jit(CHOSEN).y}px) scaleY(${grow(t, CHOSEN)}) rotate(${jit(CHOSEN).r}deg)`, opacity: cl(grow(t, CHOSEN) * 3) }} />}
           {moving && (
             <>
               {/* ombre douce sous le livre qui flotte */}
               <div style={{ position: "absolute", left: b.x - (BW * b.s) / 2, top: b.y - (BH * b.s) / 2 + 30, width: BW * b.s, height: BH * b.s, background: INK, opacity: 0.12 * cl(b.z / 120), filter: "blur(28px)" }} />
-              <div style={{ position: "absolute", left: b.x, top: b.y, width: 0, height: 0, perspective: 1800, perspectiveOrigin: "0 0" }}>
+              <div style={{ position: "absolute", left: b.x + jb.x, top: b.y + jb.y, width: 0, height: 0, perspective: 1800, perspectiveOrigin: "0 0", rotate: `${jb.r}deg` }}>
                 <div style={{ position: "absolute", transformStyle: "preserve-3d", transform: `translateZ(${b.z}px) scale(${b.s}) rotateX(${b.rx}deg) rotateZ(${b.rz}deg) rotateY(${b.ry}deg)` }}>
                   {/* dos (côté gauche) */}
                   <SpineFace i={CHOSEN} style={{ left: -SW / 2, top: -BH / 2, transform: `rotateY(-90deg) translateZ(${BW / 2}px)`, backfaceVisibility: "hidden" }} />
@@ -177,8 +234,7 @@ export const PlancheBibliotheque: React.FC<{ grain?: boolean }> = ({ grain }) =>
                     {/* ombre de la page qui tourne */}
                     <div style={{ position: "absolute", left: 0, top: 0, width: BW * 0.3, height: BH, background: INK, filter: "blur(16px)", opacity: 0.05 * Math.max(Math.sin(Math.PI * flipK(t, 1)), Math.sin(Math.PI * flipK(t, 2)), Math.sin(Math.PI * coverK)) }} />
                   </div>
-                  {flipK(t, 2) < 1 && <Leaf k={flipK(t, 2)} z={BT / 2 - 2} front={<Page />} back={<Page />} />}
-                  {flipK(t, 1) < 1 && <Leaf k={flipK(t, 1)} z={BT / 2 - 1.5} front={<Page />} back={<Page />} />}
+                  {coverK >= 1 && <div style={{ position: "absolute", left: -BW / 2, top: -BH / 2, width: BW, height: BH, transform: `translateZ(${BT / 2 + 1}px)` }}><CurlPages k1={flipK(t, 1)} k2={flipK(t, 2)} /></div>}
                   <Leaf k={coverK} z={BT / 2} front={<CoverArt />} back={<div style={{ position: "absolute", inset: 0, background: PAPER, boxShadow: "inset 0 0 0 1.5px rgba(42,42,39,.12)" }}><div style={{ position: "absolute", right: 0, top: 0, width: 26, height: "100%", background: BROWN }} /></div>} />
                 </div>
               </div>
@@ -192,7 +248,7 @@ export const PlancheBibliotheque: React.FC<{ grain?: boolean }> = ({ grain }) =>
       </svg>
       {grain && (
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, mixBlendMode: "multiply", opacity: 0.5 }}>
-          <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={Math.floor(t * 12)} /><feColorMatrix values="0 0 0 0 0.16  0 0 0 0 0.16  0 0 0 0 0.15  0 0 0 0.22 0" /></filter>
+          <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={Math.floor(t * 10)} /><feColorMatrix values="0 0 0 0 0.16  0 0 0 0 0.16  0 0 0 0 0.15  0 0 0 0.22 0" /></filter>
           <rect width="100%" height="100%" filter="url(#g)" />
         </svg>
       )}

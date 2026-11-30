@@ -31,6 +31,6 @@ export const Root: React.FC = () => (
     <Composition id="CarteMer" component={CarteMer} defaultProps={{ sea: "lignes" as const, cx: 1080, cy: 890, s: 0.5 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="PlancheCarte" component={PlancheCarte} durationInFrames={CARTE_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="PlancheQuadrillage" component={PlancheQuadrillage} durationInFrames={QUADRILLAGE_DURATION} fps={30} width={1080} height={1920} />
-    <Composition id="PlancheBibliotheque" component={PlancheBibliotheque} defaultProps={{ grain: false }} durationInFrames={BIBLIO_DURATION} fps={30} width={1080} height={1920} />
+    <Composition id="PlancheBibliotheque" component={PlancheBibliotheque} defaultProps={{ grain: false, tactile: false }} durationInFrames={BIBLIO_DURATION} fps={30} width={1080} height={1920} />
   </>
 );
