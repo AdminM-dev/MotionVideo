@@ -74,18 +74,17 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
     case "découragement": { // petit nuage dessiné à main levée, trois traits de pluie
       const cyc = top - 46, k = g; boil = true;
       const cloud = (seedk: number, j: number) => {
-        const J = (n: number) => (rnd(seedk + n) - 0.5) * 3;
-        const pts: [number, number, number][] = [[-22, -2, 10], [-3, -13, 13], [18, -6, 12], [33, 7, 9]];
-        let d = `M ${X - 34 + J(0) + j} ${cyc + 12 + J(1)} A 9 9 0 0 1 ${X - 26 + J(2)} ${cyc + 1}`;
-        pts.forEach(([px, py, r], i) => { d += ` A ${r + J(i + 3)} ${r + J(i + 7)} 0 0 1 ${X + px + J(i + 11)} ${cyc + py + J(i + 15)}`; });
-        d += ` A 8 8 0 0 1 ${X + 30 + J(20)} ${cyc + 14} Q ${X} ${cyc + 16 + J(21) + j * 0.4} ${X - 34 + j} ${cyc + 12}`;
-        return d;
+        const J = (n: number) => (rnd(seedk + n) - 0.5) * 2.5;
+        // contour fermé de bosses arrondies, dessus plus gros, dessous petites bosses douces
+        const P: [number, number, number][] = [[-34, 4, 9], [-24, -6, 11], [-4, -14, 13], [17, -8, 12], [32, 3, 9], [24, 15, 8], [4, 17, 9], [-16, 16, 8], [-34, 4, 0]];
+        let d = `M ${X + P[0][0] + J(0)} ${cyc + P[0][1] + J(1)}`;
+        for (let i = 1; i < P.length; i++) { const r = P[i - 1][2] + J(i + 30); d += ` A ${r} ${r} 0 0 1 ${X + P[i][0] + J(i * 2)} ${cyc + P[i][1] + J(i * 2 + 1)}`; }
+        return d + " Z";
       };
       signs = k > 0.01 && <g transform={`translate(${X} ${cyc}) scale(${k}) translate(${-X} ${-cyc})`}>
         <path d={cloud(3, 0)} fill={HOLE} stroke="none" />
         <path {...S} strokeWidth={4} d={cloud(3, 0)} />
-        <path {...S} strokeWidth={2.4} opacity={0.7} d={cloud(11, 2)} />
-        {[-16, 0, 16].map((ox, i) => { const u = ((lt * 1.6 + i / 3) % 1); return <line key={i} {...S} strokeWidth={3.5} x1={X + ox - 2 * u} y1={cyc + 20 + u * 22} x2={X + ox - 5 - 2 * u} y2={cyc + 30 + u * 22} opacity={1 - u} />; })}
+        {[-16, 0, 16].map((ox, i) => { const u = ((lt * 1.6 + i / 3) % 1); return <line key={i} {...S} strokeWidth={3.5} x1={X + ox} y1={cyc + 28 + u * 20} x2={X + ox} y2={cyc + 38 + u * 20} opacity={1 - u} />; })}
       </g>;
       break;
     }
@@ -132,8 +131,16 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
       {h > 0.5 && <ellipse cx={X} cy={base} rx={R * 0.85} ry={R * 0.2} fill={INK} opacity={0.14} style={{ filter: "blur(3px)" }} />}
       {body}
       {name === "soulagement" ? (() => {
-        const k = Easing.bezier(0.3, 0, 0.2, 1)(cl(lt / 0.6)), wb = R * (0.5 + 0.75 * k), wm = R * (1 + 0.22 * k), hg = 2 * R * (1 - 0.14 * k), b = base;
-        const melt = `M ${X - wb} ${b} L ${X + wb} ${b} C ${X + wb + 0.35 * R * k} ${b} ${X + wm} ${b - 0.22 * hg} ${X + wm} ${b - 0.48 * hg} C ${X + wm} ${b - 0.86 * hg} ${X + 0.55 * wm} ${b - hg} ${X} ${b - hg} C ${X - 0.55 * wm} ${b - hg} ${X - wm} ${b - 0.86 * hg} ${X - wm} ${b - 0.48 * hg} C ${X - wm} ${b - 0.22 * hg} ${X - wb - 0.35 * R * k} ${b} ${X - wb} ${b} Z`;
+        const sink = Easing.bezier(0.3, 1.4, 0.4, 1)(cl(lt / 0.9));          // s'affaisse avec un léger rebond
+        const br = lt > 0.9 ? 0.035 * Math.sin((lt - 0.9) * 2.2) : 0;           // respire lentement
+        const k = sink + br, b = base;
+        const hg = 2 * R * (1 - 0.3 * k), W = R * (1 + 0.42 * k), lean = 2.5 * Math.sin(lt * 1.7) * cl(lt - 0.9);
+        // fondant : convexe partout (pas de taille), base large et plate aux coins doux, dôme moelleux qui respire
+        const melt = `M ${X - W + 4} ${b}
+          Q ${X - W - 2} ${b} ${X - W} ${b - 0.12 * hg}
+          C ${X - W + 1} ${b - 0.62 * hg} ${X - 0.62 * W + lean} ${b - hg} ${X + lean} ${b - hg}
+          C ${X + 0.62 * W + lean} ${b - hg} ${X + W - 1} ${b - 0.62 * hg} ${X + W} ${b - 0.12 * hg}
+          Q ${X + W + 2} ${b} ${X + W - 4} ${b} Z`;
         return <path d={melt} fill={BROWN} />;
       })() : <g transform={`translate(${X} ${base}) scale(${sx} ${sy}) rotate(${back}) translate(${-X} ${-base})`}><path d={d} fill={BROWN} /></g>}
       <g transform={`translate(${X} ${cy}) scale(1.35) translate(${-X} ${-cy})`} filter={boil ? "url(#boil)" : undefined}>{signs}</g>
