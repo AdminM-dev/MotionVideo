@@ -14,7 +14,7 @@ const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
 const pop = (t: number, t0: number) => Easing.bezier(0.2, 0.9, 0.25, 1.25)(cl((t - t0) / 0.3));
 let S = { stroke: BLUE, strokeWidth: 4.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
 
-const EMOS = ["tristesse", "découragement", "épuisement", "frustration", "inquiétude", "perdue", "déclic (étincelles)", "déclic (ampoule)", "détermination", "fierté", "soulagement", "gratitude"];
+const EMOS = ["hésiter", "surprise", "joie", "attendre", "tristesse", "découragement", "épuisement", "frustration", "inquiétude", "perdue", "déclic (étincelles)", "déclic (ampoule)", "détermination", "fierté", "soulagement", "gratitude"];
 const FAN: [number, number, number, number][] = [[-38, -16, -18, 0.8], [0, -34, 0, 1], [38, -16, 18, 0.8]];
 const star = (x: number, y: number, r: number) => { const p: string[] = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; p.push(`${(x + rr * Math.cos(a)).toFixed(1)},${(y + rr * Math.sin(a)).toFixed(1)}`); } return p.join(" "); };
 const tear = (x: number, y: number, s: number, rot = 0) => `M ${x} ${y - 10 * s} C ${x + 6 * s} ${y - 2 * s} ${x + 7 * s} ${y + 3 * s} ${x} ${y + 7 * s} C ${x - 7 * s} ${y + 3 * s} ${x - 6 * s} ${y - 2 * s} ${x} ${y - 10 * s} Z`;
@@ -39,6 +39,10 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
   let x = cx, h = 0, dx = 0, sx = 1, sy = 1, vx = 0, back = 0;
   const cy = base - R;
   switch (name) {
+    case "hésiter": dx = 9 * Math.sin(lt * 4); vx = 36 * Math.cos(lt * 4); break;
+    case "surprise": { const u = (lt - 0.15) / 0.3; h = u > 0 && u < 1 ? 46 * 4 * u * (1 - u) : 0; break; }
+    case "joie": { const u = (lt % 0.9) / 0.5; h = u < 1 ? 70 * 4 * u * (1 - u) : 0; break; }
+    case "attendre": sy = 1 + 0.035 * Math.sin(lt * 2.6); break;
     case "tristesse": sy = 0.92; sx = 1.04; break;
     case "découragement": x = cx - 30 + 60 * cl(lt / 6); sy = 0.88; sx = 1.08; vx = 10; break;
     case "épuisement": sy = 0.92 + 0.04 * Math.sin(lt * 1.6); sx = 2 - sy; break;
@@ -59,6 +63,10 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
   const three = (fn: (p: { x: number; y: number; rot: number; sc: number }, i: number) => React.ReactNode) => [0, 1, 2].map((i) => { const p = sign(i); return p.sc > 0.01 ? <g key={i}>{fn(p, i)}</g> : null; });
   let signs: React.ReactNode = null, body: React.ReactNode = null, boil = false;
   switch (name) {
+    case "hésiter": signs = three((p) => <text x={p.x} y={p.y + 12} textAnchor="middle" fontFamily={HAND} fontSize={38 * p.sc} fill={BLUE} transform={`rotate(${p.rot + 4 * Math.sin(lt * 5)} ${p.x} ${p.y})`}>?</text>); break;
+    case "surprise": signs = three((p) => <text x={p.x} y={p.y + 12} textAnchor="middle" fontFamily={HAND} fontSize={38 * p.sc} fill={BLUE} transform={`rotate(${p.rot} ${p.x} ${p.y})`}>!</text>); break;
+    case "joie": signs = [-90, -135, -45].map((deg) => { const a = (deg * Math.PI) / 180, r0 = R + 10, len = 16 * g * (1 + 0.15 * Math.max(0, Math.sin(lt * 9))); return <line key={deg} {...S} x1={X + Math.cos(a) * r0} y1={cy - h + Math.sin(a) * r0} x2={X + Math.cos(a) * (r0 + len)} y2={cy - h + Math.sin(a) * (r0 + len)} />; }); break;
+    case "attendre": signs = [0, 1, 2].flatMap((i) => { const u = ((lt * 1.1 + i / 3) % 1); const off = R + 8 + u * 28, hh = R * (0.5 + 0.5 * u); return [1, -1].map((side) => <path key={`${i}${side}`} {...S} strokeWidth={3.5} opacity={(1 - u) * g} d={`M ${X + side * off} ${cy - hh} Q ${X + side * (off + 9)} ${cy} ${X + side * off} ${cy + hh}`} />); }); break;
     case "tristesse": { // de chaque côté, une seule courbe : les 3 larmes se suivent dessus, comme un jet qui retombe
       const P = 1.1;
       signs = [-1, 1].flatMap((side) => [0, 1, 2].map((i) => {
@@ -72,7 +80,7 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
       break;
     }
     case "découragement": { // petit nuage dessiné à main levée, trois traits de pluie
-      const cyc = top - 46, k = g; boil = true;
+      const cyc = top - 62, k = g; boil = true;
       const cloud = (seedk: number, j: number) => {
         const J = (n: number) => (rnd(seedk + n) - 0.5) * 2.5;
         // contour fermé de bosses arrondies, dessus plus gros, dessous petites bosses douces
@@ -157,7 +165,7 @@ export const PlancheEmotions11: React.FC = () => {
   const raw = useCurrentFrame() / FPS;
   const t = Math.floor(raw * 12) / 12;
   const seed = Math.floor(raw * 4);
-  const pos = (i: number) => [210 + (i % 3) * 330, 450 + Math.floor(i / 3) * 360] as [number, number];
+  const pos = (i: number) => [160 + (i % 4) * 253, 450 + Math.floor(i / 4) * 360] as [number, number];
   return (
     <AbsoluteFill style={{ background: PAPER }}>
       <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(42,42,39,.09) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(42,42,39,.09) 1.5px, transparent 1.5px)", backgroundSize: "60px 60px" }} />
@@ -173,6 +181,7 @@ export const PlancheEmotions11: React.FC = () => {
 
 /* Planche fixe pour carrousel (1080 × 1440) : chaque émotion figée à son meilleur instant. */
 const BEST: Record<string, number> = {
+  "hésiter": 1.0, "surprise": 0.95, "joie": 0.16, "attendre": 0.55,
   "tristesse": 0.85, "découragement": 1.3, "épuisement": 1.2, "frustration": 1.0, "inquiétude": 0.95, "perdue": 1.1,
   "déclic (étincelles)": 1.25, "déclic (ampoule)": 1.25, "détermination": 0.49, "fierté": 1.3, "soulagement": 1.45, "gratitude": 1.0,
 };
@@ -180,7 +189,7 @@ export const EmotionsFixe: React.FC<{ dark?: "" | "mint" | "paper" }> = ({ dark 
   const BG = dark ? "#3B1F1A" : PAPER;
   BROWN = dark ? PAPER : "#3B1F1A"; BLUE = dark === "mint" ? "#BFE0D6" : dark === "paper" ? PAPER : "#22398C"; HOLE = BG;
   S = { ...S, stroke: BLUE };
-  const pos = (i: number) => [200 + (i % 3) * 340, 400 + Math.floor(i / 3) * 290] as [number, number];
+  const pos = (i: number) => [150 + (i % 4) * 260, 390 + Math.floor(i / 4) * 270] as [number, number];
   return (
     <AbsoluteFill style={{ background: BG }}>
       <AbsoluteFill style={{ backgroundImage: `linear-gradient(${dark ? "rgba(253,252,251,.06)" : "rgba(42,42,39,.09)"} 1.5px, transparent 1.5px), linear-gradient(90deg, ${dark ? "rgba(253,252,251,.06)" : "rgba(42,42,39,.09)"} 1.5px, transparent 1.5px)`, backgroundSize: "60px 60px" }} />
@@ -189,7 +198,7 @@ export const EmotionsFixe: React.FC<{ dark?: "" | "mint" | "paper" }> = ({ dark 
         <defs><filter id="boil" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves={2} seed={2} /><feDisplacementMap in="SourceGraphic" scale={2.2} /></filter></defs>
         {EMOS.map((e, i) => { const [cx, base] = pos(i); return <Emotion key={e} name={e} cx={cx} base={base} t={2 + BEST[e]} t0={2} seed={0} />; })}
       </svg>
-      {EMOS.map((e, i) => { const [cx, base] = pos(i); return <div key={e} style={{ position: "absolute", left: cx, top: base + 38, transform: "translateX(-50%)", font: `600 28px/1 ${SANS}`, color: dark ? "#BFB2AC" : MUTED, whiteSpace: "nowrap" }}>{e}</div>; })}
+      {EMOS.map((e, i) => { const [cx, base] = pos(i); return <div key={e} style={{ position: "absolute", left: cx, top: base + 38, transform: "translateX(-50%)", font: `600 24px/1 ${SANS}`, color: dark ? "#BFB2AC" : MUTED, whiteSpace: "nowrap" }}>{e}</div>; })}
     </AbsoluteFill>
   );
 };
