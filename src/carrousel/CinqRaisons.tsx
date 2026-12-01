@@ -120,39 +120,22 @@ const Reason: React.FC<{ n: number; title: React.ReactNode; size?: number; lines
 );
 
 /* ---------- les images ---------- */
-const Cover: React.FC = () => {
-  const s = 0.56, cx = 1525, cy = 1225;
-  const T = `translate(860 1250) scale(${s}) translate(${-cx} ${-cy})`;
-  return (
-    <AbsoluteFill><Grid />
-      <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
-        <defs>
-          <filter id="shd" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation={14} /></filter>
-          <filter id="fib"><feTurbulence type="fractalNoise" baseFrequency="0.01 0.16" numOctaves={3} seed={6} /><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.11 0" /><feComposite in2="SourceGraphic" operator="in" /></filter>
-          <filter id="edge"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves={2} seed={4} /><feDisplacementMap in="SourceGraphic" scale={4} /></filter>
-          <pattern id="dots" patternUnits="userSpaceOnUse" width={11} height={11} patternTransform="rotate(28)"><circle cx={5.5} cy={5.5} r={2.2} fill={PAPER} opacity={0.13} /></pattern>
-          <clipPath id="it"><path d={EU.italy} transform={T} /></clipPath>
-        </defs>
-        <g transform="translate(14 22)" opacity={0.28} filter="url(#shd)"><path d={EU.italy} transform={T} fill={INK} /></g>
-        <g filter="url(#edge)"><path d={EU.italy} transform={T} fill={PAPER} stroke={PAPER} strokeWidth={12 / s} strokeLinejoin="round" /></g>
-        <path d={EU.italy} transform={T} fill={INK} />
-        <g clipPath="url(#it)"><rect width={W} height={H} fill={INK} filter="url(#fib)" /><rect width={W} height={H} fill="url(#dots)" /></g>
-      </svg>
-      <div style={{ position: "absolute", left: 82, top: 110, font: `400 178px/0.9 ${SERIF}`, letterSpacing: "-0.04em", color: INK }}>
-        5 raisons<br />de faire<br />médecine<br /><Outline w={3.4}>en Italie</Outline><Dot size={178} />
-      </div>
-      <div style={{ position: "absolute", left: 700, top: 140, width: 230, height: 140, transform: "rotate(8deg)" }}>
-        <div style={{ position: "absolute", left: 6, right: 6, bottom: -14, height: 22, background: "rgba(42,42,39,.28)", filter: "blur(9px)", transform: "rotate(-1deg)" }} />
-        <div style={{ position: "absolute", inset: 0, background: MINT, clipPath: "polygon(0 0, 100% 0, 100% 78%, 86% 100%, 0 100%)" }} />
-        <div style={{ position: "absolute", right: 0, bottom: 0, width: "14%", height: "22%", background: MINT_D, clipPath: "polygon(100% 0, 0 100%, 0 0)" }} />
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", font: `400 64px/1 ${HAND}`, color: BLUE }}>2027</div>
-      </div>
-      <Hand x={88} y={930} size={58} rot={-4}>{"je te partage\nle secret le mieux\ngardé d’Europe"}</Hand>
-      <Pen><path d="M 300 1150 C 340 1210 430 1230 520 1214" /><path d={head([520, 1214], -8)} /></Pen>
-      <Grain />
-    </AbsoluteFill>
-  );
-};
+const Cover: React.FC = () => (
+  <AbsoluteFill><Grid />
+    <div style={{ position: "absolute", left: 80, top: 150, font: `400 208px/0.9 ${SERIF}`, letterSpacing: "-0.045em", color: INK }}>
+      5 raisons<br />de faire<br />médecine<br /><Outline w={3.8}>en Italie</Outline><Dot size={208} />
+    </div>
+    <div style={{ position: "absolute", left: 760, top: 170, width: 230, height: 140, transform: "rotate(8deg)" }}>
+      <div style={{ position: "absolute", left: 6, right: 6, bottom: -14, height: 22, background: "rgba(42,42,39,.28)", filter: "blur(9px)", transform: "rotate(-1deg)" }} />
+      <div style={{ position: "absolute", inset: 0, background: MINT, clipPath: "polygon(0 0, 100% 0, 100% 78%, 86% 100%, 0 100%)" }} />
+      <div style={{ position: "absolute", right: 0, bottom: 0, width: "14%", height: "22%", background: MINT_D, clipPath: "polygon(100% 0, 0 100%, 0 0)" }} />
+      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", font: `400 64px/1 ${HAND}`, color: BLUE }}>2027</div>
+    </div>
+    <Hand x={88} y={1060} size={64} rot={-4}>{"je te partage le secret\nle mieux gardé d’Europe"}</Hand>
+    <Pen><path d="M 690 1250 C 760 1280 860 1280 960 1250" /><path d={head([960, 1250], -14)} /></Pen>
+    <Grain />
+  </AbsoluteFill>
+);
 
 const R1: React.FC = () => (
   <Reason n={1} size={168} lines={4} title={<>Des universités<br />d’État,<br /><Mark>publiques<Dot size={168} /></Mark></>} text={<>À partir de <b style={{ fontWeight: 700 }}>156 € par an</b>.<br />Pas les écoles privées à 20 000 €.</>} note={"même si elles existent\naussi en Italie"} noteY={1090} next="raison 2" />
