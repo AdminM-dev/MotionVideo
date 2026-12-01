@@ -88,7 +88,7 @@ export const PlancheTypoV2: React.FC = () => {
           {words.map((w, i) => <span key={i} style={{ opacity: t >= 0.3 + i * 0.19 ? 1 : 0, marginRight: "0.26em" }}>{w}</span>)}
         </div>
         {p && <div style={{ position: "absolute", left: 104, top: 850, font: `400 280px/1 ${SERIF}`, letterSpacing: "-0.03em", color: INK, transform: `translateY(${p.y}px) rotate(${p.r}deg) scale(${p.s})`, transformOrigin: "20% 80%", whiteSpace: "nowrap" }}><Out w={4}>simple</Out><FallDot size={280} t={t} t0={2.25} /></div>}
-        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><Boil id="b1" seed={seed}><Stroke d={ellPath(430, 1035, 760, 220, -3)} p={ez(t, 2.7, 3.3, Easing.bezier(0.35, 0, 0.2, 1))} /></Boil></svg>
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}><Boil id="b1" seed={seed}><Stroke d={ellPath(455, 1030, 830, 250, -3)} p={ez(t, 2.7, 3.3, Easing.bezier(0.35, 0, 0.2, 1))} /></Boil></svg>
       </AbsoluteFill>
     );
   } else if (sc === 1) {
