@@ -23,7 +23,7 @@ import { PlancheCollage, COLLAGE_DURATION } from "./planches/Collage";
 import { PlancheTransitions, TRANSITIONS_DURATION } from "./planches/Transitions";
 import { PlancheParcours, PARCOURS_DURATION } from "./planches/Parcours";
 import { PlancheTypo, TYPO_DURATION } from "./planches/Typo";
-import { PlancheEmotions11, EMO11_DURATION } from "./planches/Emotions11";
+import { PlancheEmotions11, EMO11_DURATION, EmotionsFixe } from "./planches/Emotions11";
 import { PlancheSignes, SIGNES_DURATION } from "./planches/Signes";
 import { PlancheRemplissage, REMPLISSAGE_DURATION } from "./planches/Remplissage";
 import { PlancheTypoV2, TYPO2_DURATION } from "./planches/TypoV2";
@@ -72,5 +72,6 @@ export const Root: React.FC = () => (
     <Composition id="PlancheRemplissage" component={PlancheRemplissage} defaultProps={{ mode: "lettres" as const }} durationInFrames={REMPLISSAGE_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="PlancheSignes" component={PlancheSignes} durationInFrames={SIGNES_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="PlancheEmotions11" component={PlancheEmotions11} durationInFrames={EMO11_DURATION} fps={30} width={1080} height={1920} />
+    <Composition id="EmotionsFixe" component={EmotionsFixe} durationInFrames={1} fps={30} width={1080} height={1440} />
   </>
 );

@@ -148,3 +148,23 @@ export const PlancheEmotions11: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/* Planche fixe pour carrousel (1080 × 1440) : chaque émotion figée à son meilleur instant. */
+const BEST: Record<string, number> = {
+  "tristesse": 0.85, "découragement": 1.3, "épuisement": 1.2, "frustration": 1.0, "inquiétude": 0.95, "perdue": 1.1,
+  "déclic (étincelles)": 1.25, "déclic (ampoule)": 1.25, "détermination": 0.49, "fierté": 1.3, "soulagement": 1.45, "gratitude": 1.0,
+};
+export const EmotionsFixe: React.FC = () => {
+  const pos = (i: number) => [200 + (i % 3) * 340, 400 + Math.floor(i / 3) * 290] as [number, number];
+  return (
+    <AbsoluteFill style={{ background: PAPER }}>
+      <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(42,42,39,.09) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(42,42,39,.09) 1.5px, transparent 1.5px)", backgroundSize: "60px 60px" }} />
+      <div style={{ position: "absolute", left: 90, top: 100, font: `600 52px/1.2 ${SANS}`, color: INK }}>Les émotions de la goutte</div>
+      <svg width={1080} height={1440} style={{ position: "absolute", inset: 0 }}>
+        <defs><filter id="boil" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves={2} seed={2} /><feDisplacementMap in="SourceGraphic" scale={2.2} /></filter></defs>
+        {EMOS.map((e, i) => { const [cx, base] = pos(i); return <Emotion key={e} name={e} cx={cx} base={base} t={2 + BEST[e]} t0={2} seed={0} />; })}
+      </svg>
+      {EMOS.map((e, i) => { const [cx, base] = pos(i); return <div key={e} style={{ position: "absolute", left: cx, top: base + 38, transform: "translateX(-50%)", font: `600 28px/1 ${SANS}`, color: MUTED, whiteSpace: "nowrap" }}>{e}</div>; })}
+    </AbsoluteFill>
+  );
+};
