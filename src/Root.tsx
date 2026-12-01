@@ -13,6 +13,7 @@ import { Volume } from "./carrousel/Volume";
 import { Panorama, PW, PH } from "./carrousel/Panorama";
 import { Couverture } from "./carrousel/Couvertures";
 import { CinqRaisons } from "./carrousel/CinqRaisons";
+import { EnSituation } from "./carrousel/EnSituation";
 import { PlancheAnime, ANIME_DURATION } from "./planches/Anime90";
 import { PlancheBic, BIC_DURATION } from "./planches/BicObjets";
 import { PlancheCroquis, CROQUIS_DURATION } from "./planches/NavigateurCroquis";
@@ -73,5 +74,6 @@ export const Root: React.FC = () => (
     <Composition id="PlancheSignes" component={PlancheSignes} durationInFrames={SIGNES_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="PlancheEmotions11" component={PlancheEmotions11} durationInFrames={EMO11_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="EmotionsFixe" component={EmotionsFixe} durationInFrames={1} fps={30} width={1080} height={1440} />
+    <Composition id="EnSituation" component={EnSituation} durationInFrames={1} fps={30} width={1080} height={1440} />
   </>
 );
