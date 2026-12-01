@@ -58,13 +58,15 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
   const three = (fn: (p: { x: number; y: number; rot: number; sc: number }, i: number) => React.ReactNode) => [0, 1, 2].map((i) => { const p = sign(i); return p.sc > 0.01 ? <g key={i}>{fn(p, i)}</g> : null; });
   let signs: React.ReactNode = null, body: React.ReactNode = null, boil = false;
   switch (name) {
-    case "tristesse": { // rafale : 3 larmes de chaque côté, en éventail, chacune orientée selon sa trajectoire
-      const P = 1.3, k = lt % P, u = k / P;
+    case "tristesse": { // de chaque côté, une seule courbe : les 3 larmes se suivent dessus, comme un jet qui retombe
+      const P = 1.1;
       signs = [-1, 1].flatMap((side) => [0, 1, 2].map((i) => {
-        const tt = Math.max(0, u * 1.0 - i * 0.16), vx0 = side * (45 + i * 22), vy0 = -(120 - i * 28), gy = 380;
-        const px = X + side * R * 0.95 + vx0 * tt, py = cy - R * 0.35 + vy0 * tt + 0.5 * gy * tt * tt;
-        const vx = vx0, vy = vy0 + gy * tt, ang = (Math.atan2(-vx, vy) * 180) / Math.PI;
-        return <path key={`${side}${i}`} d={tear(px, py, 1.0)} fill={BLUE} opacity={tt <= 0 ? 0 : g * (u < 0.75 ? 1 : (1 - u) / 0.25)} transform={`rotate(${ang} ${px} ${py})`} />;
+        const tt = ((lt + i * (P / 3)) % P) * 0.75; // même trajectoire, décalées d'un tiers de cycle
+        const vx0 = side * 70, vy0 = -110, gy = 360;
+        const px = X + side * R * 0.9 + vx0 * tt, py = cy - R * 0.3 + vy0 * tt + 0.5 * gy * tt * tt;
+        const ang = (Math.atan2(-vx0, vy0 + gy * tt) * 180) / Math.PI;
+        const u = tt / (P * 0.75);
+        return <path key={`${side}${i}`} d={tear(px, py, 1.0)} fill={BLUE} opacity={g * (u < 0.1 ? u / 0.1 : u > 0.8 ? (1 - u) / 0.2 : 1)} transform={`rotate(${ang} ${px} ${py})`} />;
       }));
       break;
     }
