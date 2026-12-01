@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Plan M — nouveau visuel des carrousels</title>
+<style>
+  @font-face { font-family: "DM Serif Display"; src: url("../../public/fonts/dm-serif-display-latin-400-normal.woff2"); }
+  @font-face { font-family: "DM Sans"; src: url("../../public/fonts/dm-sans-latin-400-normal.woff2"); font-weight: 400; }
+  @font-face { font-family: "DM Sans"; src: url("../../public/fonts/dm-sans-latin-700-normal.woff2"); font-weight: 700; }
+  @font-face { font-family: "Gochi Hand"; src: url("../../public/fonts/gochi-hand.woff2"); }
+  @page { size: A4; margin: 18mm 16mm; }
+  :root { --paper: #FDFCFB; --ink: #2A2A27; --brown: #3B1F1A; --pen: #22398C; --mint: #BFE0D6; --muted: #6E6C66; }
+  body { background: var(--paper); color: var(--ink); font: 400 11pt/1.5 "DM Sans", sans-serif; margin: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 0; }
+  h1 { font: 400 34pt/1 "DM Serif Display", serif; letter-spacing: -0.02em; margin: 0 0 6px; }
+  h2 { font: 400 19pt/1.1 "DM Serif Display", serif; margin: 30px 0 8px; break-after: avoid; }
+  h3 { font: 700 11pt/1.3 "DM Sans", sans-serif; margin: 16px 0 4px; break-after: avoid; }
+  p, li { margin: 0 0 6px; }
+  ul { padding-left: 18px; margin: 0 0 8px; }
+  .lead { font-size: 12.5pt; }
+  .hand { font: 400 15pt/1.2 "Gochi Hand", cursive; color: var(--pen); }
+  .mark { background: linear-gradient(transparent 50%, var(--mint) 50%); }
+  figure { margin: 12px 0 18px; break-inside: avoid; }
+  figure img { width: 78%; display: block; border: 1px solid #E4E2DC; }
+  figcaption { font-size: 9.5pt; color: var(--muted); margin-top: 5px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 10pt; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #E4E2DC; vertical-align: top; }
+  th { font-weight: 700; }
+  .sw { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(42,42,39,.25); }
+  .box { background: #F4F2EC; padding: 12px 14px; margin: 10px 0; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body><main>
+
+<h1>Le nouveau visuel des carrousels</h1>
+<p class="lead">Ce qui change par rapport au gabarit que tu as conçu, pourquoi, et ce qui reste à trancher. Exemple de référence : le post « 5 raisons de faire médecine en Italie », refait en 2027.</p>
+
+<h2>En une phrase</h2>
+<p>Les carrousels et les vidéos animées partagent désormais <strong>une seule charte</strong>. On garde l’ADN de ton gabarit (papier quadrillé, DM Serif, mot en contour, annotation manuscrite, post-it, bloc brun final), on l’aligne sur la palette de la vidéo, et on enlève tout ce qui faisait « décor » pour laisser l’information prendre la place.</p>
+
+<figure><img src="img/carrousel-complet.jpg" alt="Le carrousel 5 raisons complet, nouvelle version"><figcaption>Le carrousel « 5 raisons » complet dans le nouveau visuel : couverture, 5 raisons, image finale « Bibliothèque ».</figcaption></figure>
+
+<h2>Ce qui ne change pas</h2>
+<ul>
+  <li><strong>Le papier quadrillé</strong> (grille fine et grille large) en fond de toutes les images.</li>
+  <li><strong>DM Serif Display</strong> pour les titres, <strong>DM Sans</strong> pour le texte.</li>
+  <li><strong>Le mot en contour</strong>, signature de la marque.</li>
+  <li><strong>L’annotation manuscrite en bleu</strong>, une par image, au ton personnel (« team espagnol LV2 ? moi aussi »).</li>
+  <li><strong>Le post-it</strong> collé sur la fin d’un mot du titre de couverture.</li>
+  <li><strong>Le bloc brun</strong> pour l’action finale, avec medecineourien.com en toutes lettres.</li>
+  <li>Toutes les règles éditoriales du skill (une idée par image, tutoiement, rigueur des sources, pas de date future avant le décret).</li>
+</ul>
+
+<h2>Ce qui change, et pourquoi</h2>
+
+<h3>1. La palette, alignée sur la vidéo</h3>
+<table>
+  <tr><th>Rôle</th><th>Avant</th><th>Maintenant</th></tr>
+  <tr><td>Fond</td><td>Blanc #FEFEFE</td><td><span class="sw" style="background:#FDFCFB"></span>Papier #FDFCFB</td></tr>
+  <tr><td>Texte</td><td>Charbon #2A2A2A</td><td><span class="sw" style="background:#2A2A27"></span>Charbon #2A2A27</td></tr>
+  <tr><td>Main de Plan M</td><td>Bleu #2952A3</td><td><span class="sw" style="background:#22398C"></span>Bleu stylo #22398C</td></tr>
+  <tr><td>Surligneur, post-it</td><td>Jaune</td><td><span class="sw" style="background:#BFE0D6"></span>Vert de bloc #BFE0D6 (« le possible »)</td></tr>
+  <tr><td>Action finale</td><td>Brun #3B1F1A</td><td><span class="sw" style="background:#3B1F1A"></span>Brun #3B1F1A (inchangé)</td></tr>
+</table>
+<p><strong>Pourquoi :</strong> un compte qui publie vidéos et carrousels doit être reconnaissable dans les deux. Le jaune n’existait pas dans la charte vidéo ; le vert de bloc y porte déjà le sens « le possible », ce qui colle au surlignage des bonnes nouvelles.</p>
+
+<h3>2. L’écriture manuscrite : Gochi Hand</h3>
+<p>Homemade Apple est remplacée par <span class="hand">Gochi Hand</span>, l’écriture déjà utilisée en vidéo. Plus lisible sur téléphone, plus franche.</p>
+
+<h3>3. Le contour seulement sur la couverture</h3>
+<p>Le mot en contour reste la signature, mais <strong>uniquement dans le titre de la couverture</strong> (« en Italie »). Dans les images intérieures, le mot clé est <span class="mark">surligné</span>. Un seul effet par image, et la couverture se distingue tout de suite.</p>
+
+<h3>4. Des titres plus grands, en minuscules</h3>
+<p>Les titres montent à 140–210 px (sur 1080 de large) et occupent l’essentiel de l’image. Les majuscules ont été testées et écartées : moins chaleureuses, moins lisibles en DM Serif.</p>
+
+<h3>5. Le numéro devient discret</h3>
+<p>Le gros « 01 » en monospace gris est remplacé par un petit « 1 / 5 » en haut. <strong>Pourquoi :</strong> le chiffre prenait plus de place que l’information.</p>
+
+<figure><img src="img/compare-interieur.jpg" alt="Avant / après d'une image intérieure"><figcaption>Une raison, avant (à gauche) et après (à droite) : titre dominant, mot clé surligné, numéro discret, une note manuscrite.</figcaption></figure>
+
+<h3>6. Pas de dessins ni d’images dans les intérieurs</h3>
+<p>Nous avons testé des objets dessinés (étiquette de prix, tampon, diplôme, calendrier) et une carte en papier découpé. Résultat jugé « cheap » : les intérieurs sont désormais <strong>100 % typographiques</strong>. La couverture des « 5 raisons » a aussi perdu sa carte.</p>
+
+<h3>7. La goutte, point final du titre</h3>
+<p>La mascotte des vidéos est <strong>le point final du logo « Plan M. »</strong> : une goutte brune. Dans les carrousels, elle remplace le point final de chaque titre (« publiques. », « reconnu. »). Elle porte parfois un petit signe au stylo, en écho à la note : un « ? » sur « en anglais. », trois traits de joie sur « unique. ». Jamais posée ailleurs que comme un vrai point.</p>
+
+<h3>8. Un peu de matière</h3>
+<p>Grain très léger sur toute l’image et post-it dont un coin se décolle, avec une ombre douce. Pas de dégradé, pas d’autre ombre.</p>
+
+<figure><img src="img/compare-couverture.jpg" alt="Avant / après de la couverture"><figcaption>La couverture, avant et après : le « 5 » intégré au titre, « en Italie » en contour, la goutte en point final, le post-it vert « 2027 » collé sur « raisons ».</figcaption></figure>
+
+<h3 class="pb">9. La fin renvoie à la Bibliothèque du site</h3>
+<p>Les thèmes des carrousels correspondent désormais aux <strong>quatre volumes de la Bibliothèque</strong> du site (Comprendre, L’IMAT, Sur place, Médecine ou rien). L’image finale montre les quatre couvertures du site, avec au milieu : « Prêt·e à ouvrir un nouveau chapitre ? Bibliothèque d’infos gratuites sur medecineourien.com ».</p>
+<figure><img src="img/compare-fin.jpg" alt="Avant / après de l'image finale"><figcaption>L’image finale, avant (bloc « Check-up Italie ») et après (les quatre volumes de la Bibliothèque).</figcaption></figure>
+
+<h2>Ce qui a été testé et écarté</h2>
+<ul>
+  <li>Titres en majuscules.</li>
+  <li>Dessins, objets et cartes dans les images intérieures ; style bic, style animé années 90, collages chargés.</li>
+  <li>Le contour sur plusieurs mots ou sur les chiffres intérieurs.</li>
+  <li>Un carrousel « panoramique » relié par un trait continu : trop chargé.</li>
+  <li>Le monospace et les étiquettes en petites capitales espacées.</li>
+</ul>
+
+<h2>Ce qui reste à trancher</h2>
+<div class="box">
+<ul>
+  <li><strong>Place de l’image « Bibliothèque » :</strong> 7<sup>e</sup> image après la raison 5, ou à sa place.</li>
+  <li><strong>Lien avec la Bibliothèque dans les autres images :</strong> trois pistes testées (fine bande au dos du volume, mention « Vol. 1 · Comprendre », action finale « Lis le Vol. 1 en entier ») ; aucune choisie.</li>
+  <li><strong>Couleur des couvertures par thème :</strong> la piste est de reprendre la couleur du dos de chaque volume ; à confirmer.</li>
+  <li><strong>Le skill <em>plan-m-carrousels</em></strong> décrit encore l’ancienne direction artistique (jaune, Homemade Apple, monospace) : il faudra le mettre à jour une fois ces choix arrêtés.</li>
+  <li><strong>Contenu à vérifier avant publication :</strong> le montant « 156 € par an » (chiffre 2026) et l’ajout des sources.</li>
+</ul>
+</div>
+<figure><img src="img/liens-bibliotheque.png" alt="Trois façons de relier le carrousel à la bibliothèque"><figcaption>Les trois façons testées de relier le carrousel à la Bibliothèque (une par ligne) : le dos du volume, la référence au chapitre, l’action finale.</figcaption></figure>
+
+<h2>Pièces jointes</h2>
+<ul>
+  <li>Le carrousel « 5 raisons » complet (7 PNG en 1080 × 1440).</li>
+  <li>Les trois comparaisons avant / après (couverture, intérieur, fin).</li>
+  <li>La couverture « Médecine en anglais, en Italie : les chiffres », version travaillée avec carte en papier découpé (seule couverture où un visuel a été validé).</li>
+  <li>La comparaison des trois liens vers la Bibliothèque.</li>
+</ul>
+
+</main></body>
+</html>
