@@ -47,7 +47,7 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
     case "déclic (étincelles)": case "déclic (ampoule)": { const u = (lt - 0.1) / 0.3; h = u > 0 && u < 1 ? 40 * 4 * u * (1 - u) : 0; break; }
     case "détermination": sy = 1.04; break;
     case "fierté": sy = 1 + 0.1 * cl(lt / 0.6); sx = 1 - 0.04 * cl(lt / 0.6); break;
-    case "soulagement": { const k = cl(lt / 0.5); sx = 1 + 0.32 * k; sy = 1 - 0.26 * k; break; }
+    case "soulagement": break;
     case "gratitude": sy = 1 + 0.04 * Math.sin(lt * 3); break;
   }
   const X = x + dx;
@@ -58,15 +58,32 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
   const three = (fn: (p: { x: number; y: number; rot: number; sc: number }, i: number) => React.ReactNode) => [0, 1, 2].map((i) => { const p = sign(i); return p.sc > 0.01 ? <g key={i}>{fn(p, i)}</g> : null; });
   let signs: React.ReactNode = null, body: React.ReactNode = null, boil = false;
   switch (name) {
-    case "tristesse": // trois larmes de chaque côté, jaillissent en diagonale vers le haut et retombent
-      signs = [-1, 1].flatMap((side) => [0, 1, 2].map((i) => { const u = ((lt * 1.1 + i / 3) % 1); const px = X + side * (R * 0.7 + u * (55 + i * 12)), py = cy - R * 0.25 - 60 * u + 110 * u * u; return <path key={`${side}${i}`} d={tear(px, py, 1.0)} fill={BLUE} opacity={g * (u < 0.85 ? 1 : (1 - u) / 0.15)} transform={`rotate(${side * (40 - 90 * u)} ${px} ${py})`} />; }));
+    case "tristesse": { // rafale : 3 larmes de chaque côté, en éventail, chacune orientée selon sa trajectoire
+      const P = 1.3, k = lt % P, u = k / P;
+      signs = [-1, 1].flatMap((side) => [0, 1, 2].map((i) => {
+        const tt = Math.max(0, u * 1.0 - i * 0.16), vx0 = side * (45 + i * 22), vy0 = -(120 - i * 28), gy = 380;
+        const px = X + side * R * 0.95 + vx0 * tt, py = cy - R * 0.35 + vy0 * tt + 0.5 * gy * tt * tt;
+        const vx = vx0, vy = vy0 + gy * tt, ang = (Math.atan2(-vx, vy) * 180) / Math.PI;
+        return <path key={`${side}${i}`} d={tear(px, py, 1.0)} fill={BLUE} opacity={tt <= 0 ? 0 : g * (u < 0.75 ? 1 : (1 - u) / 0.25)} transform={`rotate(${ang} ${px} ${py})`} />;
+      }));
       break;
-    case "découragement": signs = three((p) => <path {...S} d={`M ${p.x - 12 * p.sc} ${p.y - 6 * p.sc} Q ${p.x} ${p.y + 10 * p.sc} ${p.x + 12 * p.sc} ${p.y - 6 * p.sc}`} transform={`rotate(${p.rot} ${p.x} ${p.y})`} />); break;
+    }
+    case "découragement": { // petit nuage de pluie au-dessus de la tête, trois traits de pluie
+      const cyc = top - 46, k = g;
+      signs = k > 0.01 && <g>
+        <path {...S} fill="#FDFCFB" d={`M ${X - 30} ${cyc + 10} C ${X - 44} ${cyc + 10} ${X - 42} ${cyc - 10} ${X - 26} ${cyc - 8} C ${X - 24} ${cyc - 24} ${X - 2} ${cyc - 26} ${X + 4} ${cyc - 12} C ${X + 14} ${cyc - 22} ${X + 34} ${cyc - 14} ${X + 30} ${cyc - 2} C ${X + 44} ${cyc} ${X + 40} ${cyc + 12} ${X + 28} ${cyc + 10} Z`} transform={`translate(${X} ${cyc}) scale(${k}) translate(${-X} ${-cyc})`} />
+        {[-16, 0, 16].map((ox, i) => { const u = ((lt * 1.6 + i / 3) % 1); return <line key={i} {...S} strokeWidth={3.5} x1={X + ox - 2 * u} y1={cyc + 16 + u * 22} x2={X + ox - 4 - 2 * u} y2={cyc + 26 + u * 22} opacity={(1 - u) * k} />; })}
+      </g>;
+      break;
+    }
     case "épuisement": signs = [0, 1, 2].map((i) => { const u = ((lt * 0.45 + i / 3) % 1); const z = 8 + i * 3, px = X + 26 + u * 34, py = top - u * 50; return <path key={i} {...S} strokeWidth={4} opacity={Math.sin(Math.PI * u) * g} d={`M ${px} ${py} h ${z} l ${-z} ${z} h ${z}`} />; }); break;
     case "frustration": signs = three((p) => <path d={bolt(p.x, p.y - 4, 1.05 * p.sc)} fill={BLUE} transform={`rotate(${p.rot * 0.6 + (Math.floor(lt * 12) % 2 ? 5 : -5)} ${p.x} ${p.y})`} />); break;
-    case "inquiétude": // trois gouttes de sueur qui tombent à la suite, côté droit
-      signs = [0, 1, 2].map((i) => { const u = ((lt * 0.8 + i / 3) % 1); const px = X + R * 1.15 + 6 * u, py = cy - R * 0.7 + u * 50; return <path key={i} d={tear(px, py, 0.9 + 0.2 * (1 - u))} fill={BLUE} opacity={g * (u < 0.8 ? 1 : (1 - u) / 0.2)} />; });
+    case "inquiétude": { // une seule goutte de sueur, qui glisse le long de la tempe
+      const u = (lt % 1.6) / 1.6;
+      const px = X + R * 0.78 + 3 * u, py = cy - R * 0.45 + u * 26;
+      signs = <path d={tear(px, py, 0.95)} fill={BLUE} opacity={g * (u < 0.8 ? 1 : (1 - u) / 0.2)} />;
       break;
+    }
     case "perdue": boil = true; signs = three((p, i) => <path {...S} strokeWidth={3} d={spiral(p.x, p.y, p.sc * 1.1, lt * 3 + i * 2, i * 50)} />); break;
     case "déclic (étincelles)": signs = three((p) => { const s = p.sc * (1 + 0.3 * Math.max(0, Math.sin(lt * 10))); return <path d={diamond(p.x, p.y, s)} fill={BLUE} />; }); break;
     case "déclic (ampoule)": { // une ampoule, trois rayons
@@ -94,7 +111,7 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
     case "fierté": signs = three((p, i) => <polygon points={star(p.x, p.y, 13 * p.sc * (1 + 0.15 * Math.max(0, Math.sin(lt * 4 + i * 2))))} fill={BLUE} stroke={BLUE} strokeWidth={2} strokeLinejoin="round" transform={`rotate(${p.rot + lt * 30} ${p.x} ${p.y})`} />); break;
     case "soulagement": // aplatie, base large ; vapeur qui monte (eau froide sur quelque chose de très chaud)
       boil = true;
-      signs = [-1, 0, 1].map((k) => { const u = ((lt * 0.9 + (k + 1) / 3) % 1); const px = X + k * 18, py = top - 26 - u * 60; const w = 7; return <path key={k} {...S} strokeWidth={4} opacity={Math.sin(Math.PI * u) * g} d={`M ${px} ${py + 26} q ${w} -6 0 -13 q ${-w} -7 0 -13`} />; });
+      signs = [-1, 0, 1].map((k) => { const u = ((lt * 0.9 + (k + 1) / 3) % 1); const px = X + k * 16, py = base - 2 * R * 0.86 - 36 - u * 50; const w = 7; return <path key={k} {...S} strokeWidth={4} opacity={Math.sin(Math.PI * u) * g} d={`M ${px} ${py + 26} q ${w} -6 0 -13 q ${-w} -7 0 -13`} />; });
       break;
     case "gratitude": signs = three((p, i) => <path d={heart(p.x, p.y, 1.15 * p.sc * (1 + 0.1 * Math.sin(lt * 6 + i)), i + 1)} fill={BLUE} stroke={BLUE} strokeWidth={1.5} strokeLinejoin="round" transform={`rotate(${p.rot} ${p.x} ${p.y})`} />); boil = true; break;
   }
@@ -102,7 +119,11 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
     <g>
       {h > 0.5 && <ellipse cx={X} cy={base} rx={R * 0.85} ry={R * 0.2} fill={INK} opacity={0.14} style={{ filter: "blur(3px)" }} />}
       {body}
-      <g transform={`translate(${X} ${base}) scale(${sx} ${sy}) rotate(${back}) translate(${-X} ${-base})`}><path d={d} fill={BROWN} /></g>
+      {name === "soulagement" ? (() => {
+        const k = Easing.bezier(0.3, 0, 0.2, 1)(cl(lt / 0.6)), wb = R * (0.5 + 0.75 * k), wm = R * (1 + 0.22 * k), hg = 2 * R * (1 - 0.14 * k), b = base;
+        const melt = `M ${X - wb} ${b} L ${X + wb} ${b} C ${X + wb + 0.35 * R * k} ${b} ${X + wm} ${b - 0.22 * hg} ${X + wm} ${b - 0.48 * hg} C ${X + wm} ${b - 0.86 * hg} ${X + 0.55 * wm} ${b - hg} ${X} ${b - hg} C ${X - 0.55 * wm} ${b - hg} ${X - wm} ${b - 0.86 * hg} ${X - wm} ${b - 0.48 * hg} C ${X - wm} ${b - 0.22 * hg} ${X - wb - 0.35 * R * k} ${b} ${X - wb} ${b} Z`;
+        return <path d={melt} fill={BROWN} />;
+      })() : <g transform={`translate(${X} ${base}) scale(${sx} ${sy}) rotate(${back}) translate(${-X} ${-base})`}><path d={d} fill={BROWN} /></g>}
       <g transform={`translate(${X} ${cy}) scale(1.35) translate(${-X} ${-cy})`} filter={boil ? "url(#boil)" : undefined}>{signs}</g>
     </g>
   );
