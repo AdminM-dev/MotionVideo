@@ -23,6 +23,7 @@ import { PlancheCollage, COLLAGE_DURATION } from "./planches/Collage";
 import { PlancheTransitions, TRANSITIONS_DURATION } from "./planches/Transitions";
 import { PlancheParcours, PARCOURS_DURATION } from "./planches/Parcours";
 import { PlancheTypo, TYPO_DURATION } from "./planches/Typo";
+import { PlancheRemplissage, REMPLISSAGE_DURATION } from "./planches/Remplissage";
 import { PlancheTypoV2, TYPO2_DURATION } from "./planches/TypoV2";
 import { PlancheVolumes, VOLUMES_DURATION } from "./planches/Volumes";
 import { PlancheBibliotheque, BIBLIO_DURATION } from "./planches/Bibliotheque";
@@ -66,5 +67,6 @@ export const Root: React.FC = () => (
     <Composition id="Couverture" component={Couverture} defaultProps={{ v: "A" }} durationInFrames={1} fps={30} width={1080} height={1440} />
     <Composition id="CinqRaisons" component={CinqRaisons} defaultProps={{ i: 0 }} durationInFrames={1} fps={30} width={1080} height={1440} />
     <Composition id="PlancheTypoV2" component={PlancheTypoV2} durationInFrames={TYPO2_DURATION} fps={30} width={1080} height={1920} />
+    <Composition id="PlancheRemplissage" component={PlancheRemplissage} defaultProps={{ mode: "lettres" as const }} durationInFrames={REMPLISSAGE_DURATION} fps={30} width={1080} height={1920} />
   </>
 );
