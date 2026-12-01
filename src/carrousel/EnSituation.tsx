@@ -25,28 +25,26 @@ function Signs({ name, x, y }: { name: string; x: number; y: number }) {
     case "hésiter": return <>{fan((px, py, r, s) => txt("?", px, py + 10, 36 * s, r))}</>;
     case "surprise": return <>{fan((px, py, r, s) => txt("!", px, py + 10, 36 * s, r))}</>;
     case "joie": return <>{[-100, -55, -12].map((deg) => { const a = (deg * Math.PI) / 180; return <line key={deg} {...W} x1={x + Math.cos(a) * (R + 9)} y1={y + Math.sin(a) * (R + 9)} x2={x + Math.cos(a) * (R + 25)} y2={y + Math.sin(a) * (R + 25)} />; })}</>;
-    case "attendre": return <>{[0, 1, 2].map((i) => <circle key={i} cx={x + R + 14 + i * 14} cy={y - 4 - i * 5} r={3.8} fill={BLUE} />)}</>;
-    case "tristesse": return <>{[0.2, 0.55, 0.9].map((u, i) => { const vx = 58, vy0 = -70, gy = 260, t = u * 0.75; const px = x + R * 0.9 + vx * t, py = y - R * 0.3 + vy0 * t + 0.5 * gy * t * t; const ang = (Math.atan2(-vx, vy0 + gy * t) * 180) / Math.PI; return <path key={i} d={tear(px, py, 0.8)} fill={BLUE} transform={`rotate(${ang} ${px} ${py})`} />; })}</>;
+    case "attendre": return <>{[0, 1, 2].map((i) => <circle key={i} cx={x + R + 12 + i * 13} cy={y + 4} r={3.8} fill={BLUE} />)}</>;
+    case "tristesse": return <>{[-1, 1].map((side) => { const px = x + side * (R + 4), py = y - 12; return <path key={side} d={tear(px, py, 0.75)} fill={BLUE} transform={`rotate(${side * -25} ${px} ${py})`} />; })}</>;
     case "découragement": { const cx = x + 30, cy = y - 50; return <g>
       <path {...W} strokeWidth={4} fill={PAPER} d={`M ${cx - 22} ${cy + 4} A 7 7 0 0 1 ${cx - 16} ${cy - 5} A 9 9 0 0 1 ${cx - 2} ${cy - 11} A 9 9 0 0 1 ${cx + 13} ${cy - 5} A 7 7 0 0 1 ${cx + 22} ${cy + 3} A 6 6 0 0 1 ${cx + 16} ${cy + 11} A 7 7 0 0 1 ${cx + 2} ${cy + 13} A 6 6 0 0 1 ${cx - 12} ${cy + 12} A 6 6 0 0 1 ${cx - 22} ${cy + 4} Z`} />
       {[-10, 2, 14].map((o) => <line key={o} {...W} strokeWidth={3.5} x1={cx + o} y1={cy + 21} x2={cx + o} y2={cy + 29} />)}
     </g>; }
     case "épuisement": return <>{[["Z", 22, 0, 0], ["Z", 30, 16, -16], ["Z", 40, 36, -36]].map(([c, sz, dx, dy], i) => <text key={i} x={x + R + 8 + (dx as number)} y={y + 2 + (dy as number)} fontFamily={HAND} fontSize={sz as number} fill={BLUE}>{c}</text>)}</>;
-    case "frustration": return <>{fan((px, py, r, s) => <path d={bolt(px, py, 0.95 * s)} fill={BLUE} stroke={BLUE} strokeWidth={3.5} strokeLinejoin="round" transform={`rotate(${r * 0.4} ${px} ${py})`} />)}</>;
+    case "frustration": return <path d={bolt(x + 30, y - 32, 1.15)} fill={BLUE} stroke={BLUE} strokeWidth={3.5} strokeLinejoin="round" />;
     case "inquiétude": return <path d={tear(x + R + 4, y - R * 0.35, 0.9)} fill={BLUE} />;
-    case "perdue": return <>{fan((px, py, r, s, i) => <path {...W} strokeWidth={3.6} d={spiral(px, py, 0.95 * s, i * 2)} />)}</>;
+    case "perdue": return <path {...W} strokeWidth={3.6} d={spiral(x + 30, y - 32, 1.3, 0)} />;
     case "déclic": return <>{fan((px, py, r, s) => <path d={diamond(px, py, 0.95 * s)} fill={BLUE} stroke={BLUE} strokeWidth={3} strokeLinejoin="round" />)}</>;
-    case "eurêka": return txt("ah !", x + 48, y - 26, 40, -8);
-    case "détermination": { // un bras levé côté droit : épaule, coude, avant-bras vertical, biceps et poing
-      const sx = x + R * 0.7, sy = y + 3, ex = x + R + 20, fy = y - 20;
-      return <g>
-        <path d={`M ${sx} ${sy} L ${ex} ${sy} L ${ex} ${fy}`} fill="none" stroke={BROWN} strokeWidth={6.5} strokeLinecap="round" strokeLinejoin="round" />
-        <path d={`M ${sx + 4} ${sy - 2} Q ${(sx + ex) / 2} ${sy - 13} ${ex - 3} ${sy - 3}`} fill={BROWN} stroke={BROWN} strokeWidth={3} />
-        <circle cx={ex} cy={fy - 2} r={5.2} fill={BROWN} />
-      </g>; }
+    case "eurêka": { const bx = x + 32, by = y - 38, s2 = 0.62; return <g>
+      <path d={`M ${bx - 13 * s2} ${by + 4 * s2} C ${bx - 22 * s2} ${by - 12 * s2} ${bx - 10 * s2} ${by - 26 * s2} ${bx} ${by - 26 * s2} C ${bx + 10 * s2} ${by - 26 * s2} ${bx + 22 * s2} ${by - 12 * s2} ${bx + 13 * s2} ${by + 4 * s2} L ${bx + 8 * s2} ${by + 12 * s2} L ${bx - 8 * s2} ${by + 12 * s2} Z`} fill={PAPER} stroke={BLUE} strokeWidth={3.2} strokeLinejoin="round" />
+      <path {...W} strokeWidth={2.8} d={`M ${bx - 7 * s2} ${by + 17 * s2} h ${14 * s2} M ${bx - 5 * s2} ${by + 22 * s2} h ${10 * s2}`} />
+      {[-140, -90, -40].map((deg) => { const a = (deg * Math.PI) / 180, r0 = 22 * s2 + 4, len = 8; return <line key={deg} {...W} strokeWidth={3} x1={bx + Math.cos(a) * r0} y1={by - 8 * s2 + Math.sin(a) * r0} x2={bx + Math.cos(a) * (r0 + len)} y2={by - 8 * s2 + Math.sin(a) * (r0 + len)} />; })}
+    </g>; }
+    case "détermination": return txt("go !", x + 46, y - 26, 40, -8);
     case "fierté": return <>{fan((px, py, r, s) => <polygon points={star(px, py, 10 * s)} fill={BLUE} stroke={BLUE} strokeWidth={4} strokeLinejoin="round" transform={`rotate(${r} ${px} ${py})`} />)}</>;
     case "soulagement": return txt("pfiou…", x + 62, y - 26, 38, -8);
-    case "gratitude": return <>{fan((px, py, r, s) => <path d={heart(px, py, 0.9 * s)} fill={BLUE} stroke={BLUE} strokeWidth={2.5} strokeLinejoin="round" transform={`rotate(${r} ${px} ${py})`} />)}</>;
+    case "gratitude": return <path d={heart(x + 30, y - 30, 1.15)} fill={BLUE} stroke={BLUE} strokeWidth={2.5} strokeLinejoin="round" transform={`rotate(10 ${x + 30} ${y - 30})`} />;
   }
   return null;
 }
@@ -69,7 +67,7 @@ export const EnSituation: React.FC = () => {
               <text x={lx} y={base} fontFamily={SERIF} fontSize={FS} fill={INK} letterSpacing={-3}>e</text>
               {melt ? <path d={`M ${dx} ${base - 22} C ${dx + 9} ${base - 22} ${dx + 14} ${base - 18} ${dx + 14} ${base - 12} C ${dx + 14} ${base - 7} ${dx + 18} ${base - 5} ${dx + 21} ${base - 3} C ${dx + 24} ${base - 1} ${dx + 22} ${base} ${dx + 18} ${base} L ${dx - 18} ${base} C ${dx - 22} ${base} ${dx - 24} ${base - 1} ${dx - 21} ${base - 3} C ${dx - 18} ${base - 5} ${dx - 14} ${base - 7} ${dx - 14} ${base - 12} C ${dx - 14} ${base - 18} ${dx - 9} ${base - 22} ${dx} ${base - 22} Z`} fill={BROWN} />
                 : <path d={dropD({ t: 0.7, cx: dx, cy: dy, R, vx: 0, vy: 0 })} fill={BROWN} />}
-              {e === "eurêka" || e === "soulagement" ? <Signs name={e} x={dx} y={dy} /> : <g transform={`translate(${dx} ${dy}) scale(1.4) translate(${-dx} ${-dy})`}><Signs name={e} x={dx} y={dy} /></g>}
+              {e === "soulagement" || e === "détermination" ? <Signs name={e} x={dx} y={dy} /> : <g transform={`translate(${dx} ${dy}) scale(1.4) translate(${-dx} ${-dy})`}><Signs name={e} x={dx} y={dy} /></g>}
               <text x={lx + 60} y={base + 56} textAnchor="middle" fontFamily={SANS} fontWeight={500} fontSize={28} fill={MUTED}>{e}</text>
             </g>
           );
