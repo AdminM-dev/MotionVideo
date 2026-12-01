@@ -71,11 +71,21 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
       }));
       break;
     }
-    case "découragement": { // petit nuage de pluie au-dessus de la tête, trois traits de pluie
-      const cyc = top - 46, k = g;
-      signs = k > 0.01 && <g>
-        <path {...S} fill={HOLE} d={`M ${X - 30} ${cyc + 10} C ${X - 44} ${cyc + 10} ${X - 42} ${cyc - 10} ${X - 26} ${cyc - 8} C ${X - 24} ${cyc - 24} ${X - 2} ${cyc - 26} ${X + 4} ${cyc - 12} C ${X + 14} ${cyc - 22} ${X + 34} ${cyc - 14} ${X + 30} ${cyc - 2} C ${X + 44} ${cyc} ${X + 40} ${cyc + 12} ${X + 28} ${cyc + 10} Z`} transform={`translate(${X} ${cyc}) scale(${k}) translate(${-X} ${-cyc})`} />
-        {[-16, 0, 16].map((ox, i) => { const u = ((lt * 1.6 + i / 3) % 1); return <line key={i} {...S} strokeWidth={3.5} x1={X + ox - 2 * u} y1={cyc + 16 + u * 22} x2={X + ox - 4 - 2 * u} y2={cyc + 26 + u * 22} opacity={(1 - u) * k} />; })}
+    case "découragement": { // petit nuage dessiné à main levée, trois traits de pluie
+      const cyc = top - 46, k = g; boil = true;
+      const cloud = (seedk: number, j: number) => {
+        const J = (n: number) => (rnd(seedk + n) - 0.5) * 3;
+        const pts: [number, number, number][] = [[-22, -2, 10], [-3, -13, 13], [18, -6, 12], [33, 7, 9]];
+        let d = `M ${X - 34 + J(0) + j} ${cyc + 12 + J(1)} A 9 9 0 0 1 ${X - 26 + J(2)} ${cyc + 1}`;
+        pts.forEach(([px, py, r], i) => { d += ` A ${r + J(i + 3)} ${r + J(i + 7)} 0 0 1 ${X + px + J(i + 11)} ${cyc + py + J(i + 15)}`; });
+        d += ` A 8 8 0 0 1 ${X + 30 + J(20)} ${cyc + 14} Q ${X} ${cyc + 16 + J(21) + j * 0.4} ${X - 34 + j} ${cyc + 12}`;
+        return d;
+      };
+      signs = k > 0.01 && <g transform={`translate(${X} ${cyc}) scale(${k}) translate(${-X} ${-cyc})`}>
+        <path d={cloud(3, 0)} fill={HOLE} stroke="none" />
+        <path {...S} strokeWidth={4} d={cloud(3, 0)} />
+        <path {...S} strokeWidth={2.4} opacity={0.7} d={cloud(11, 2)} />
+        {[-16, 0, 16].map((ox, i) => { const u = ((lt * 1.6 + i / 3) % 1); return <line key={i} {...S} strokeWidth={3.5} x1={X + ox - 2 * u} y1={cyc + 20 + u * 22} x2={X + ox - 5 - 2 * u} y2={cyc + 30 + u * 22} opacity={1 - u} />; })}
       </g>;
       break;
     }
@@ -112,9 +122,8 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
       break;
     }
     case "fierté": signs = three((p, i) => <polygon points={star(p.x, p.y, 13 * p.sc * (1 + 0.15 * Math.max(0, Math.sin(lt * 4 + i * 2))))} fill={BLUE} stroke={BLUE} strokeWidth={2} strokeLinejoin="round" transform={`rotate(${p.rot + lt * 30} ${p.x} ${p.y})`} />); break;
-    case "soulagement": // aplatie, base large ; vapeur qui monte (eau froide sur quelque chose de très chaud)
-      boil = true;
-      signs = [-1, 0, 1].map((k) => { const u = ((lt * 0.9 + (k + 1) / 3) % 1); const px = X + k * 16, py = base - 2 * R * 0.86 - 36 - u * 50; const w = 7; return <path key={k} {...S} strokeWidth={4} opacity={Math.sin(Math.PI * u) * g} d={`M ${px} ${py + 26} q ${w} -6 0 -13 q ${-w} -7 0 -13`} />; });
+    case "soulagement": // forme de fondant, sans signe
+      signs = null;
       break;
     case "gratitude": signs = three((p, i) => <path d={heart(p.x, p.y, 1.15 * p.sc * (1 + 0.1 * Math.sin(lt * 6 + i)), i + 1)} fill={BLUE} stroke={BLUE} strokeWidth={1.5} strokeLinejoin="round" transform={`rotate(${p.rot} ${p.x} ${p.y})`} />); boil = true; break;
   }
