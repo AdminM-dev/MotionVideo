@@ -98,7 +98,7 @@ const Dot: React.FC<{ size: number; sign?: "?" | "joy" }> = ({ size, sign }) => 
   return (
     <span style={{ position: "relative", display: "inline-block", width: d + size * 0.04, height: d, marginLeft: size * 0.03 }}>
       <svg width={d + 4} height={d + 4} style={{ position: "absolute", left: 0, bottom: -2 }}><path d={dropD({ t: 0.7, cx: R + 2, cy: R + 2, R, vx: 0, vy: 0 })} fill={BROWN} /></svg>
-      {sign === "?" && <span style={{ position: "absolute", left: -d * 0.1, bottom: d * 1.5, font: `400 ${size * 0.62}px/1 ${HAND}`, color: BLUE, transform: "rotate(10deg)" }}>?</span>}
+      {sign === "?" && [[-0.75, 1.8, -16, 0.42], [0.55, 2.4, 0, 0.54], [1.9, 1.8, 16, 0.42]].map(([dx, b, r, fs], k) => <span key={k} style={{ position: "absolute", left: d * dx, bottom: d * b, font: `400 ${size * fs}px/1 ${HAND}`, color: BLUE, transform: `rotate(${r}deg)` }}>?</span>)}
       {sign === "joy" && <svg width={d * 3} height={d * 3} style={{ position: "absolute", left: -d * 0.1, bottom: d * 1.5, overflow: "visible" }}><g stroke={BLUE} strokeWidth={6} strokeLinecap="round">
         <line x1={d * 1.5} y1={d * 2.2} x2={d * 1.5} y2={d * 0.6} /><line x1={d * 0.4} y1={d * 2.5} x2={-d * 0.5} y2={d * 1.3} /><line x1={d * 2.6} y1={d * 2.5} x2={d * 3.5} y2={d * 1.3} />
       </g></svg>}
