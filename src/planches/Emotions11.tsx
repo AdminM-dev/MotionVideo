@@ -12,7 +12,7 @@ const R = 26;
 const cl = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const pop = (t: number, t0: number) => Easing.bezier(0.2, 0.9, 0.25, 1.25)(cl((t - t0) / 0.3));
-let S = { stroke: BLUE, strokeWidth: 4.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
+let S = { stroke: BLUE, strokeWidth: 5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
 
 const EMOS = ["hésiter", "surprise", "joie", "attendre", "tristesse", "découragement", "épuisement", "frustration", "inquiétude", "perdue", "déclic (étincelles)", "déclic (ampoule)", "détermination", "fierté", "soulagement", "gratitude"];
 const FAN: [number, number, number, number][] = [[-38, -16, -18, 0.8], [0, -34, 0, 1], [38, -16, 18, 0.8]];
@@ -29,9 +29,11 @@ const bolt = (x: number, y: number, s: number) => `M ${x + 3 * s} ${y - 16 * s} 
 const diamond = (x: number, y: number, s: number) => `M ${x} ${y - 14 * s} Q ${x + 2 * s} ${y - 2 * s} ${x + 9 * s} ${y} Q ${x + 2 * s} ${y + 2 * s} ${x} ${y + 14 * s} Q ${x - 2 * s} ${y + 2 * s} ${x - 9 * s} ${y} Q ${x - 2 * s} ${y - 2 * s} ${x} ${y - 14 * s} Z`;
 /* spirale dessinée à la main (rayon irrégulier) */
 const spiral = (x: number, y: number, s: number, a0: number, k: number) => {
-  const pts: string[] = [];
-  for (let i = 0; i <= 30; i++) { const r = (1.5 + i * 0.42) * s * (1 + (rnd(k + i) - 0.5) * 0.18), an = a0 + i * 0.46; pts.push(`${(x + r * Math.cos(an)).toFixed(1)} ${(y + r * Math.sin(an) * 0.9).toFixed(1)}`); }
-  return "M " + pts.join(" L ");
+  // spirale d'Archimède lissée par des courbes de Bézier (tangentes continues), comme un trait de Gochi Hand
+  const N = 22, P = (i: number) => { const r = (2 + i * 0.62) * s, an = a0 + i * 0.6; return [x + r * Math.cos(an), y + r * Math.sin(an) * 0.92]; };
+  let d = `M ${P(0)[0].toFixed(1)} ${P(0)[1].toFixed(1)}`;
+  for (let i = 1; i < N; i++) { const [x1, y1] = P(i), [x2, y2] = P(i + 1); d += ` Q ${x1.toFixed(1)} ${y1.toFixed(1)} ${((x1 + x2) / 2).toFixed(1)} ${((y1 + y2) / 2).toFixed(1)}`; }
+  return d;
 };
 
 function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; base: number; t: number; t0: number; seed: number }) {
@@ -70,7 +72,7 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
       boil = true;
       signs = [-1, 1].flatMap((side) => [0, 1, 2].map((i) => {
         const on = ((lt * 2.2) % 3.6) > i ? 1 : 0.35;
-        const off = R + 10 + i * 11, hh = R * (0.38 + 0.2 * i), j = (rnd(i * 7 + (side > 0 ? 3 : 8)) - 0.5) * 3;
+        const off = R + 10 + i * 11, hh = R * (0.38 + 0.2 * i), j = 0;
         return <path key={`${side}${i}`} {...S} strokeWidth={4} opacity={g * on} d={`M ${X + side * off + j} ${cy - hh} Q ${X + side * (off + 7 + i * 2)} ${cy + j} ${X + side * off - j * 0.6} ${cy + hh + j * 0.5}`} />;
       }));
       break;
@@ -90,7 +92,7 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
     case "découragement": { // petit nuage dessiné à main levée, trois traits de pluie
       const cyc = top - 62, k = g; boil = true;
       const cloud = (seedk: number, j: number) => {
-        const J = (n: number) => (rnd(seedk + n) - 0.5) * 2.5;
+        const J = (n: number) => 0 * n;
         // contour fermé de bosses arrondies, dessus plus gros, dessous petites bosses douces
         const P: [number, number, number][] = [[-34, 4, 9], [-24, -6, 11], [-4, -14, 13], [17, -8, 12], [32, 3, 9], [24, 15, 8], [4, 17, 9], [-16, 16, 8], [-34, 4, 0]];
         let d = `M ${X + P[0][0] + J(0)} ${cyc + P[0][1] + J(1)}`;
@@ -105,15 +107,15 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
       break;
     }
     case "épuisement": signs = [0, 1, 2].map((i) => { const u = ((lt * 0.45 + i / 3) % 1); const px = X + 22 + u * 62, py = top + 6 - u * 90; return <text key={i} x={px} y={py + 10} fontFamily={HAND} fontSize={22 + u * 22} fill={BLUE} opacity={Math.sin(Math.PI * u) * g}>Z</text>; }); break;
-    case "frustration": signs = three((p) => <path d={bolt(p.x, p.y - 4, 1.05 * p.sc)} fill={BLUE} transform={`rotate(${p.rot * 0.6 + (Math.floor(lt * 12) % 2 ? 5 : -5)} ${p.x} ${p.y})`} />); break;
+    case "frustration": signs = three((p) => <path d={bolt(p.x, p.y - 4, 1.0 * p.sc)} fill={BLUE} stroke={BLUE} strokeWidth={4} strokeLinejoin="round" transform={`rotate(${p.rot * 0.6 + (Math.floor(lt * 12) % 2 ? 5 : -5)} ${p.x} ${p.y})`} />); break;
     case "inquiétude": { // une seule goutte de sueur, qui glisse le long de la tempe
       const u = (lt % 1.6) / 1.6;
       const px = X + R * 0.78 + 3 * u, py = cy - R * 0.45 + u * 26;
       signs = <path d={tear(px, py, 0.95)} fill={BLUE} stroke={HOLE} strokeWidth={4} paintOrder="stroke" opacity={g * (u < 0.8 ? 1 : (1 - u) / 0.2)} />;
       break;
     }
-    case "perdue": boil = true; signs = three((p, i) => <path {...S} strokeWidth={3} d={spiral(p.x, p.y, p.sc * 1.1, lt * 3 + i * 2, i * 50)} />); break;
-    case "déclic (étincelles)": signs = three((p) => { const s = p.sc * (1 + 0.3 * Math.max(0, Math.sin(lt * 10))); return <path d={diamond(p.x, p.y, s)} fill={BLUE} />; }); break;
+    case "perdue": boil = true; signs = three((p, i) => <path {...S} strokeWidth={4.5} d={spiral(p.x, p.y, p.sc * 1.1, lt * 3 + i * 2, i * 50)} />); break;
+    case "déclic (étincelles)": signs = three((p) => { const s = p.sc * (1 + 0.3 * Math.max(0, Math.sin(lt * 10))); return <path d={diamond(p.x, p.y, s)} fill={BLUE} stroke={BLUE} strokeWidth={3} strokeLinejoin="round" />; }); break;
     case "déclic (ampoule)": { // une ampoule, trois rayons
       const k = pop(t, t0 + 0.2), bx = X, by = top - 34 * k, s = k;
       signs = k > 0.01 && <g>
@@ -136,13 +138,13 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
       signs = g > 0.3 && [-1, 0, 1].map((k) => <line key={k} {...S} strokeWidth={3.5} x1={X + k * 16} y1={top - 10 - (k === 0 ? 8 : 0)} x2={X + k * 22} y2={top - 22 - (k === 0 ? 8 : 0)} opacity={flex} />);
       break;
     }
-    case "fierté": signs = three((p, i) => <polygon points={star(p.x, p.y, 13 * p.sc * (1 + 0.15 * Math.max(0, Math.sin(lt * 4 + i * 2))))} fill={BLUE} stroke={BLUE} strokeWidth={2} strokeLinejoin="round" transform={`rotate(${p.rot + lt * 30} ${p.x} ${p.y})`} />); break;
+    case "fierté": signs = three((p, i) => <polygon points={star(p.x, p.y, 11.5 * p.sc * (1 + 0.15 * Math.max(0, Math.sin(lt * 4 + i * 2))))} fill={BLUE} stroke={BLUE} strokeWidth={5} strokeLinejoin="round" transform={`rotate(${p.rot + lt * 30} ${p.x} ${p.y})`} />); break;
     case "soulagement": { // forme de fondant + « Aaaah » écrit à la main, qui s'étire en apparaissant
       const k = cl((lt - 0.35) / 0.9), txt = "Pfiou…", n = Math.max(0, Math.ceil(k * txt.length));
       signs = n > 0 && <text x={X + 4} y={base - 2 * R - 18} textAnchor="middle" fontFamily={HAND} fontSize={30} fill={BLUE} transform={`rotate(-6 ${X} ${base - 2 * R})`}>{txt.slice(0, n)}</text>;
       break;
     }
-    case "gratitude": signs = three((p, i) => <path d={heart(p.x, p.y, 1.15 * p.sc * (1 + 0.1 * Math.sin(lt * 6 + i)), i + 1)} fill={BLUE} stroke={BLUE} strokeWidth={1.5} strokeLinejoin="round" transform={`rotate(${p.rot} ${p.x} ${p.y})`} />); boil = true; break;
+    case "gratitude": signs = three((p, i) => <path d={heart(p.x, p.y, 1.15 * p.sc * (1 + 0.1 * Math.sin(lt * 6 + i)), i + 1)} fill={BLUE} stroke={BLUE} strokeWidth={3.5} strokeLinejoin="round" transform={`rotate(${p.rot} ${p.x} ${p.y})`} />); break;
   }
   return (
     <g>
@@ -164,7 +166,7 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
           C ${X - wt} ${b - 0.8 * hg} ${X - 0.6 * wt} ${b - hg} ${X} ${b - hg} Z`;
         return <path d={melt} fill={BROWN} />;
       })() : <g transform={`translate(${X} ${base}) scale(${sx} ${sy}) rotate(${back}) translate(${-X} ${-base})`}><path d={d} fill={BROWN} /></g>}
-      <g className="sig" transform={`translate(${X} ${cy}) scale(1.35) translate(${-X} ${-cy})`} filter={boil ? "url(#boil)" : undefined}>{signs}</g>
+      <g className="sig" transform={`translate(${X} ${cy}) scale(1.35) translate(${-X} ${-cy})`} >{signs}</g>
     </g>
   );
 }
