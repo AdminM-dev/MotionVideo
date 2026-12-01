@@ -136,13 +136,16 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
         const sink = Easing.bezier(0.3, 1.4, 0.4, 1)(cl(lt / 0.9));          // s'affaisse avec un léger rebond
         const br = lt > 0.9 ? 0.035 * Math.sin((lt - 0.9) * 2.2) : 0;           // respire lentement
         const k = sink + br, b = base;
-        const hg = 2 * R * (1 - 0.3 * k), W = R * (1 + 0.42 * k), lean = 2.5 * Math.sin(lt * 1.7) * cl(lt - 0.9);
-        // fondant : convexe partout (pas de taille), base large et plate aux coins doux, dôme moelleux qui respire
-        const melt = `M ${X - W + 4} ${b}
-          Q ${X - W - 2} ${b} ${X - W} ${b - 0.12 * hg}
-          C ${X - W + 1} ${b - 0.62 * hg} ${X - 0.62 * W + lean} ${b - hg} ${X + lean} ${b - hg}
-          C ${X + 0.62 * W + lean} ${b - hg} ${X + W - 1} ${b - 0.62 * hg} ${X + W} ${b - 0.12 * hg}
-          Q ${X + W + 2} ${b} ${X + W - 4} ${b} Z`;
+        const hg = 2 * R * (1 - 0.26 * k), wt = R * (0.95 + 0.1 * k), wb = R * (1 + 0.55 * k);
+        // version coulante : dôme rond, flancs qui s'évasent, bords de la flaque arrondis
+        const melt = `M ${X} ${b - hg}
+          C ${X + 0.6 * wt} ${b - hg} ${X + wt} ${b - 0.8 * hg} ${X + wt} ${b - 0.52 * hg}
+          C ${X + wt} ${b - 0.32 * hg} ${X + wb * 0.82} ${b - 0.28 * hg} ${X + wb} ${b - 0.15 * hg}
+          C ${X + wb * 1.12} ${b - 0.06 * hg} ${X + wb * 1.02} ${b} ${X + wb * 0.8} ${b}
+          L ${X - wb * 0.8} ${b}
+          C ${X - wb * 1.02} ${b} ${X - wb * 1.12} ${b - 0.06 * hg} ${X - wb} ${b - 0.15 * hg}
+          C ${X - wb * 0.82} ${b - 0.28 * hg} ${X - wt} ${b - 0.32 * hg} ${X - wt} ${b - 0.52 * hg}
+          C ${X - wt} ${b - 0.8 * hg} ${X - 0.6 * wt} ${b - hg} ${X} ${b - hg} Z`;
         return <path d={melt} fill={BROWN} />;
       })() : <g transform={`translate(${X} ${base}) scale(${sx} ${sy}) rotate(${back}) translate(${-X} ${-base})`}><path d={d} fill={BROWN} /></g>}
       <g transform={`translate(${X} ${cy}) scale(1.35) translate(${-X} ${-cy})`} filter={boil ? "url(#boil)" : undefined}>{signs}</g>
