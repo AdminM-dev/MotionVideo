@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Easing, useCurrentFrame } from "remotion";
-import { SANS } from "../fonts";
+import { HAND, SANS } from "../fonts";
 import { dropD } from "../drop";
 
 /* Planche — émotions de la goutte (v2, d'après les retours). Signes par trois, stylo bleu ; bras et corps en brun. 12 i/s. */
@@ -121,9 +121,11 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
       break;
     }
     case "fierté": signs = three((p, i) => <polygon points={star(p.x, p.y, 13 * p.sc * (1 + 0.15 * Math.max(0, Math.sin(lt * 4 + i * 2))))} fill={BLUE} stroke={BLUE} strokeWidth={2} strokeLinejoin="round" transform={`rotate(${p.rot + lt * 30} ${p.x} ${p.y})`} />); break;
-    case "soulagement": // forme de fondant, sans signe
-      signs = null;
+    case "soulagement": { // forme de fondant + « Aaaah » écrit à la main, qui s'étire en apparaissant
+      const k = cl((lt - 0.35) / 0.9), txt = "Aaaah", n = Math.max(0, Math.ceil(k * txt.length));
+      signs = n > 0 && <text x={X + 4} y={base - 2 * R - 18} textAnchor="middle" fontFamily={HAND} fontSize={30} fill={BLUE} transform={`rotate(-6 ${X} ${base - 2 * R})`}>{txt.slice(0, n)}</text>;
       break;
+    }
     case "gratitude": signs = three((p, i) => <path d={heart(p.x, p.y, 1.15 * p.sc * (1 + 0.1 * Math.sin(lt * 6 + i)), i + 1)} fill={BLUE} stroke={BLUE} strokeWidth={1.5} strokeLinejoin="round" transform={`rotate(${p.rot} ${p.x} ${p.y})`} />); boil = true; break;
   }
   return (
