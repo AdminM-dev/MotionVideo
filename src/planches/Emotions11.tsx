@@ -66,7 +66,16 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
     case "hésiter": signs = three((p) => <text x={p.x} y={p.y + 12} textAnchor="middle" fontFamily={HAND} fontSize={38 * p.sc} fill={BLUE} transform={`rotate(${p.rot + 4 * Math.sin(lt * 5)} ${p.x} ${p.y})`}>?</text>); break;
     case "surprise": signs = three((p) => <text x={p.x} y={p.y + 12} textAnchor="middle" fontFamily={HAND} fontSize={38 * p.sc} fill={BLUE} transform={`rotate(${p.rot} ${p.x} ${p.y})`}>!</text>); break;
     case "joie": signs = [-90, -135, -45].map((deg) => { const a = (deg * Math.PI) / 180, r0 = R + 10, len = 16 * g * (1 + 0.15 * Math.max(0, Math.sin(lt * 9))); return <line key={deg} {...S} x1={X + Math.cos(a) * r0} y1={cy - h + Math.sin(a) * r0} x2={X + Math.cos(a) * (r0 + len)} y2={cy - h + Math.sin(a) * (r0 + len)} />; }); break;
-    case "attendre": signs = [0, 1, 2].flatMap((i) => { const u = ((lt * 1.1 + i / 3) % 1); const off = R + 8 + u * 28, hh = R * (0.5 + 0.5 * u); return [1, -1].map((side) => <path key={`${i}${side}`} {...S} strokeWidth={3.5} opacity={(1 - u) * g} d={`M ${X + side * off} ${cy - hh} Q ${X + side * (off + 9)} ${cy} ${X + side * off} ${cy + hh}`} />); }); break;
+    case "attendre": { // de chaque côté, 3 petits arcs tracés à la main, tailles et hauteurs différentes, qui battent à tour de rôle (pas concentriques)
+      boil = true;
+      const arcs: [number, number, number][] = [[10, -10, 9], [18, 4, 12], [9, 17, 7]]; // décalage x, y, demi-hauteur
+      signs = [-1, 1].flatMap((side) => arcs.map(([ox, oy, hh], i) => {
+        const beat = 0.6 + 0.4 * Math.max(0, Math.sin(lt * 6 - i * 1.4)), j = (rnd(i * 5 + (side > 0 ? 1 : 2)) - 0.5) * 3;
+        const x0 = X + side * (R + ox), y0 = cy + oy;
+        return <path key={`${side}${i}`} {...S} strokeWidth={3.6} opacity={g * beat} d={`M ${x0 + j} ${y0 - hh} Q ${x0 + side * (6 + 3 * beat) + j} ${y0 + j * 0.5} ${x0 - j * 0.5} ${y0 + hh}`} />;
+      }));
+      break;
+    }
     case "tristesse": { // de chaque côté, une seule courbe : les 3 larmes se suivent dessus, comme un jet qui retombe
       const P = 1.1;
       signs = [-1, 1].flatMap((side) => [0, 1, 2].map((i) => {
