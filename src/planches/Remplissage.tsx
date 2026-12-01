@@ -42,7 +42,7 @@ export const PlancheRemplissage: React.FC<{ mode: "lettres" | "vague" }> = ({ mo
   const idx = letters.map((l, i) => i).filter((i) => letters[i].ch !== " ");
   const period: [number, number] = [end + FS * 0.11, BASE - R];
   // cibles : sommets des lettres, puis le point final
-  const tops = idx.map((i) => [letters[i].cx, letters[i].top - R - 2] as [number, number]);
+  const tops = idx.map((i) => [letters[i].cx, letters[i].top - R - 7] as [number, number]);
   const LAND0 = 1.0;
   // horaires des atterrissages
   const lands: number[] = [];
@@ -83,7 +83,7 @@ export const PlancheRemplissage: React.FC<{ mode: "lettres" | "vague" }> = ({ mo
     <AbsoluteFill style={{ background: PAPER, overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `translate(${0.9 * wv(1)}px, ${0.9 * wv(4)}px) scale(1.004)`, filter: `brightness(${1 + 0.012 * (rnd(seed) - 0.5) * 2})` }}>
         <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(42,42,39,.09) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(42,42,39,.09) 1.5px, transparent 1.5px)", backgroundSize: "60px 60px" }} />
-        <div style={{ position: "absolute", left: letters[0].x + 6, top: BASE - FS - 120, font: `600 56px/1 ${SANS}`, color: INK }}>Médecine en anglais,</div>
+        <div style={{ position: "absolute", left: letters[0].x + 6, top: BASE - FS - 210, font: `600 56px/1 ${SANS}`, color: INK }}>Médecine en anglais,</div>
         <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
           <defs>{letters.map((l, i) => { const f = fillOf(i); return <clipPath key={i} id={`c${i}`}><circle cx={f.c[0]} cy={f.c[1]} r={Math.max(0.01, f.r)} /></clipPath>; })}</defs>
           {letters.map((l, i) => {
