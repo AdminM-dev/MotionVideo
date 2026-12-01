@@ -53,8 +53,8 @@ const EMOS = ["hésiter", "surprise", "joie", "attendre", "tristesse", "découra
 function Signs({ name, x, y }: { name: string; x: number; y: number }) {
   // (x, y) = centre de la goutte
   switch (name) {
-    case "hésiter": return <><Hand x={x + 4} y={y - 30} t="?" size={34} rot={-12} /><Hand x={x + 38} y={y - 40} t="?" size={46} rot={4} /><Hand x={x + 62} y={y - 6} t="?" size={30} rot={20} /></>;
-    case "surprise": return <><Hand x={x + 2} y={y - 32} t="!" size={36} rot={-10} /><Hand x={x + 36} y={y - 40} t="!" size={46} rot={4} /><Hand x={x + 62} y={y - 6} t="!" size={32} rot={22} /></>;
+    case "hésiter": return <><Hand x={x - 11} y={y - 40} t="?" size={46} rot={-10} /><Hand x={x + 35} y={y - 38} t="?" size={52} rot={6} /><Hand x={x + 60} y={y + 1} t="?" size={40} rot={18} /></>;
+    case "surprise": return <><Hand x={x - 10} y={y - 42} t="!" size={48} rot={-8} /><Hand x={x + 32} y={y - 33} t="!" size={50} rot={6} /><Hand x={x + 60} y={y + 2} t="!" size={42} rot={20} /></>;
     case "joie": return <>
       <Ink pts={[[x - 4, y - 28], [x - 3, y - 40], [x - 1, y - 52]]} w={6} />
       <Ink pts={[[x + 16, y - 24], [x + 23, y - 33], [x + 31, y - 44]]} w={6} />
@@ -65,7 +65,8 @@ function Signs({ name, x, y }: { name: string; x: number; y: number }) {
       <Ink pts={[[x + 35, y - 22], [x + 44, y - 2], [x + 36, y + 18]]} w={5} taper={0.3} />
       <Ink pts={[[x + 46, y - 30], [x + 58, y - 3], [x + 47, y + 25]]} w={5} taper={0.3} />
     </>;
-    case "tristesse": return <><path d={blob(tearPts(x - R - 7, y + 2, 1.05, 24))} fill={BLUE} stroke={PAPER} strokeWidth={4} paintOrder="stroke" /><path d={blob(tearPts(x + R + 9, y - 2, 1.05, -26))} fill={BLUE} /><path d={blob(tearPts(x + R + 22, y + 10, 0.8, -36))} fill={BLUE} /></>;
+    case "tristesse": { const H = { stroke: PAPER, strokeWidth: 4, paintOrder: "stroke" as const };
+      return <>{[-1, 1].map((sd) => <g key={sd}><path d={blob(tearPts(x + sd * (R + 13), y + 8, 1.05, -sd * 24))} fill={BLUE} {...H} /><path d={blob(tearPts(x + sd * (R + 9), y - 17, 0.8, -sd * 30))} fill={BLUE} {...H} /></g>)}</>; }
     case "découragement": { const cx = x + 40, cy = y - 46;
       const cloud: P[] = [[-21, 6], [-24, -1], [-17, -8], [-10, -7], [-6, -15], [4, -17], [10, -11], [17, -13], [23, -6], [23, 3], [16, 8], [5, 8], [-6, 8.5]];
       return <>
@@ -93,19 +94,17 @@ function Signs({ name, x, y }: { name: string; x: number; y: number }) {
         <Ink pts={[[bx - 16, by - 18], [bx - 20, by - 22], [bx - 25, by - 26]]} w={4.4} />
         <Ink pts={[[bx + 16, by - 18], [bx + 21, by - 22], [bx + 25, by - 27]]} w={4.4} />
       </>; }
-    case "détermination": { // deux bras pliés vers le haut, biceps arrondis, poings ; trois traits d'effort
-      const arm = (side: number) => {
-        const sx = x + side * R * 0.85, by = y + 3, ex = x + side * (R + 26), fy = y - 26;
+    case "détermination": { // premiers bras proposés : bras plié à angle droit, biceps gonflé, poing rond
+      const arm = (side: number) => { const sx = x + side * R * 0.85, sy = y + 4, ex = x + side * (R + 29), ey = y + 6, fx = ex + side * 2, fy = y - 30;
         return <g key={side}>
-          <path stroke={PAPER} strokeWidth={4} paintOrder="stroke" d={ink([[sx, by], [x + side * (R + 12), by + 1.5], [ex, by - 1], [ex + side * 1.5, y - 12], [ex, fy]], 9, 0.05)} fill={BROWN} />
-          <path stroke={PAPER} strokeWidth={4} paintOrder="stroke" d={blob([[sx + side * 2, by - 2], [x + side * (R + 4), by - 12], [x + side * (R + 14), by - 13], [ex - side * 3, by - 5], [x + side * (R + 12), by - 1]])} fill={BROWN} />
-          <path stroke={PAPER} strokeWidth={4} paintOrder="stroke" d={blob([[ex - 5, fy - 1], [ex - 3, fy - 8], [ex + 4, fy - 8], [ex + 6, fy - 1], [ex + 1, fy + 3]])} fill={BROWN} />
-        </g>;
-      };
+          <path d={`M ${sx} ${sy} L ${ex} ${ey} L ${fx} ${fy}`} fill="none" stroke={BROWN} strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx={(sx + ex) / 2 + side * 2} cy={ey - 7} rx={11} ry={12} fill={BROWN} />
+          <circle cx={fx} cy={fy - 4} r={8.5} fill={BROWN} />
+        </g>; };
       return <>{arm(-1)}{arm(1)}
-        <Ink pts={[[x - 14, y - 30], [x - 17, y - 37], [x - 20, y - 44]]} w={4.6} />
-        <Ink pts={[[x + 1, y - 34], [x + 1, y - 42], [x + 2, y - 50]]} w={4.6} />
-        <Ink pts={[[x + 15, y - 30], [x + 19, y - 37], [x + 22, y - 43]]} w={4.6} />
+        <Ink pts={[[x - 16, y - 34], [x - 19, y - 41], [x - 22, y - 47]]} w={4.6} />
+        <Ink pts={[[x, y - 42], [x, y - 50], [x + 1, y - 57]]} w={4.6} />
+        <Ink pts={[[x + 16, y - 34], [x + 19, y - 41], [x + 22, y - 47]]} w={4.6} />
       </>; }
     case "fierté": {
       const st = (cx: number, cy: number, r: number, rot: number, k: number) => { const pts: P[] = []; for (let i = 0; i < 10; i++) { const a = (rot * Math.PI) / 180 - Math.PI / 2 + (i * Math.PI) / 5, rr = (i % 2 ? r * 0.46 : r * (0.9 + 0.2 * Math.sin(i + k))); pts.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); } return <path d={blob(pts)} fill={BLUE} />; };
@@ -128,7 +127,7 @@ export const EnSituation: React.FC = () => {
       <svg width={1080} height={1440} style={{ position: "absolute", inset: 0 }}>
         {EMOS.map((e, i) => {
           const lx = 58 + (i % 4) * 250, base = 395 + Math.floor(i / 4) * 300;
-          const dx = lx + EW + 6 + R, dy = base - R;
+          const dx = lx + EW + 6 + R + (e === "détermination" ? 38 : e === "tristesse" ? 18 : 0), dy = base - R;
           return (
             <g key={e}>
               <text x={lx} y={base} fontFamily={SERIF} fontSize={FS} fill={INK} letterSpacing={-3}>e</text>
