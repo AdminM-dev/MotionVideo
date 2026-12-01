@@ -66,13 +66,12 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
     case "hésiter": signs = three((p) => <text x={p.x} y={p.y + 12} textAnchor="middle" fontFamily={HAND} fontSize={38 * p.sc} fill={BLUE} transform={`rotate(${p.rot + 4 * Math.sin(lt * 5)} ${p.x} ${p.y})`}>?</text>); break;
     case "surprise": signs = three((p) => <text x={p.x} y={p.y + 12} textAnchor="middle" fontFamily={HAND} fontSize={38 * p.sc} fill={BLUE} transform={`rotate(${p.rot} ${p.x} ${p.y})`}>!</text>); break;
     case "joie": signs = [-90, -135, -45].map((deg) => { const a = (deg * Math.PI) / 180, r0 = R + 10, len = 16 * g * (1 + 0.15 * Math.max(0, Math.sin(lt * 9))); return <line key={deg} {...S} x1={X + Math.cos(a) * r0} y1={cy - h + Math.sin(a) * r0} x2={X + Math.cos(a) * (r0 + len)} y2={cy - h + Math.sin(a) * (r0 + len)} />; }); break;
-    case "attendre": { // de chaque côté, 3 petits arcs tracés à la main, tailles et hauteurs différentes, qui battent à tour de rôle (pas concentriques)
+    case "attendre": { // de chaque côté, 3 arcs alignés, tracés à la main, qui s'allument à tour de rôle vers l'extérieur
       boil = true;
-      const arcs: [number, number, number][] = [[10, -10, 9], [18, 4, 12], [9, 17, 7]]; // décalage x, y, demi-hauteur
-      signs = [-1, 1].flatMap((side) => arcs.map(([ox, oy, hh], i) => {
-        const beat = 0.6 + 0.4 * Math.max(0, Math.sin(lt * 6 - i * 1.4)), j = (rnd(i * 5 + (side > 0 ? 1 : 2)) - 0.5) * 3;
-        const x0 = X + side * (R + ox), y0 = cy + oy;
-        return <path key={`${side}${i}`} {...S} strokeWidth={3.6} opacity={g * beat} d={`M ${x0 + j} ${y0 - hh} Q ${x0 + side * (6 + 3 * beat) + j} ${y0 + j * 0.5} ${x0 - j * 0.5} ${y0 + hh}`} />;
+      signs = [-1, 1].flatMap((side) => [0, 1, 2].map((i) => {
+        const on = ((lt * 2.2) % 3.6) > i ? 1 : 0.35;
+        const off = R + 10 + i * 11, hh = R * (0.38 + 0.2 * i), j = (rnd(i * 7 + (side > 0 ? 3 : 8)) - 0.5) * 3;
+        return <path key={`${side}${i}`} {...S} strokeWidth={4} opacity={g * on} d={`M ${X + side * off + j} ${cy - hh} Q ${X + side * (off + 7 + i * 2)} ${cy + j} ${X + side * off - j * 0.6} ${cy + hh + j * 0.5}`} />;
       }));
       break;
     }
@@ -105,7 +104,7 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
       </g>;
       break;
     }
-    case "épuisement": signs = [0, 1, 2].map((i) => { const u = ((lt * 0.45 + i / 3) % 1); const z = 8 + i * 3, px = X + 26 + u * 34, py = top - u * 50; return <path key={i} {...S} strokeWidth={4} opacity={Math.sin(Math.PI * u) * g} d={`M ${px} ${py} h ${z} l ${-z} ${z} h ${z}`} />; }); break;
+    case "épuisement": signs = [0, 1, 2].map((i) => { const u = ((lt * 0.45 + i / 3) % 1); const px = X + 22 + u * 62, py = top + 6 - u * 90; return <text key={i} x={px} y={py + 10} fontFamily={HAND} fontSize={22 + u * 22} fill={BLUE} opacity={Math.sin(Math.PI * u) * g}>Z</text>; }); break;
     case "frustration": signs = three((p) => <path d={bolt(p.x, p.y - 4, 1.05 * p.sc)} fill={BLUE} transform={`rotate(${p.rot * 0.6 + (Math.floor(lt * 12) % 2 ? 5 : -5)} ${p.x} ${p.y})`} />); break;
     case "inquiétude": { // une seule goutte de sueur, qui glisse le long de la tempe
       const u = (lt % 1.6) / 1.6;
@@ -165,7 +164,7 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
           C ${X - wt} ${b - 0.8 * hg} ${X - 0.6 * wt} ${b - hg} ${X} ${b - hg} Z`;
         return <path d={melt} fill={BROWN} />;
       })() : <g transform={`translate(${X} ${base}) scale(${sx} ${sy}) rotate(${back}) translate(${-X} ${-base})`}><path d={d} fill={BROWN} /></g>}
-      <g transform={`translate(${X} ${cy}) scale(1.35) translate(${-X} ${-cy})`} filter={boil ? "url(#boil)" : undefined}>{signs}</g>
+      <g className="sig" transform={`translate(${X} ${cy}) scale(1.35) translate(${-X} ${-cy})`} filter={boil ? "url(#boil)" : undefined}>{signs}</g>
     </g>
   );
 }
@@ -205,6 +204,7 @@ export const EmotionsFixe: React.FC<{ dark?: "" | "mint" | "paper" }> = ({ dark 
       <div style={{ position: "absolute", left: 90, top: 100, font: `600 52px/1.2 ${SANS}`, color: dark ? PAPER : INK }}>Les émotions de la goutte</div>
       <svg width={1080} height={1440} style={{ position: "absolute", inset: 0 }}>
         <defs><filter id="boil" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves={2} seed={2} /><feDisplacementMap in="SourceGraphic" scale={2.2} /></filter></defs>
+        <style>{`.sig, .sig * { opacity: 1 !important; }`}</style>
         {EMOS.map((e, i) => { const [cx, base] = pos(i); return <Emotion key={e} name={e} cx={cx} base={base} t={2 + BEST[e]} t0={2} seed={0} />; })}
       </svg>
       {EMOS.map((e, i) => { const [cx, base] = pos(i); return <div key={e} style={{ position: "absolute", left: cx, top: base + 38, transform: "translateX(-50%)", font: `600 24px/1 ${SANS}`, color: dark ? "#BFB2AC" : MUTED, whiteSpace: "nowrap" }}>{e}</div>; })}
