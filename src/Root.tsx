@@ -23,6 +23,7 @@ import { PlancheCollage, COLLAGE_DURATION } from "./planches/Collage";
 import { PlancheTransitions, TRANSITIONS_DURATION } from "./planches/Transitions";
 import { PlancheParcours, PARCOURS_DURATION } from "./planches/Parcours";
 import { PlancheTypo, TYPO_DURATION } from "./planches/Typo";
+import { PlancheTypoV2, TYPO2_DURATION } from "./planches/TypoV2";
 import { PlancheVolumes, VOLUMES_DURATION } from "./planches/Volumes";
 import { PlancheBibliotheque, BIBLIO_DURATION } from "./planches/Bibliotheque";
 import { PlancheQuadrillage, QUADRILLAGE_DURATION } from "./planches/Quadrillage";
@@ -64,5 +65,6 @@ export const Root: React.FC = () => (
     <Composition id="Panorama" component={Panorama} durationInFrames={1} fps={30} width={PW} height={PH} />
     <Composition id="Couverture" component={Couverture} defaultProps={{ v: "A" }} durationInFrames={1} fps={30} width={1080} height={1440} />
     <Composition id="CinqRaisons" component={CinqRaisons} defaultProps={{ i: 0 }} durationInFrames={1} fps={30} width={1080} height={1440} />
+    <Composition id="PlancheTypoV2" component={PlancheTypoV2} durationInFrames={TYPO2_DURATION} fps={30} width={1080} height={1920} />
   </>
 );
