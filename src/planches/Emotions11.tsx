@@ -5,13 +5,14 @@ import { dropD } from "../drop";
 
 /* Planche — émotions de la goutte (v2, d'après les retours). Signes par trois, stylo bleu ; bras et corps en brun. 12 i/s. */
 const FPS = 30;
-const INK = "#2A2A27", PAPER = "#FDFCFB", BROWN = "#3B1F1A", BLUE = "#22398C", MUTED = "#8E8B84";
+const INK = "#2A2A27", PAPER = "#FDFCFB", MUTED = "#8E8B84";
+let BROWN = "#3B1F1A", BLUE = "#22398C", HOLE = "#FDFCFB"; // couleurs du corps, des signes, et du fond des signes creux
 export const EMO11_DURATION = 9 * FPS;
 const R = 26;
 const cl = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const pop = (t: number, t0: number) => Easing.bezier(0.2, 0.9, 0.25, 1.25)(cl((t - t0) / 0.3));
-const S = { stroke: BLUE, strokeWidth: 4.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
+let S = { stroke: BLUE, strokeWidth: 4.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
 
 const EMOS = ["tristesse", "découragement", "épuisement", "frustration", "inquiétude", "perdue", "déclic (étincelles)", "déclic (ampoule)", "détermination", "fierté", "soulagement", "gratitude"];
 const FAN: [number, number, number, number][] = [[-38, -16, -18, 0.8], [0, -34, 0, 1], [38, -16, 18, 0.8]];
@@ -66,14 +67,14 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
         const px = X + side * R * 0.9 + vx0 * tt, py = cy - R * 0.3 + vy0 * tt + 0.5 * gy * tt * tt;
         const ang = (Math.atan2(-vx0, vy0 + gy * tt) * 180) / Math.PI;
         const u = tt / (P * 0.75);
-        return <path key={`${side}${i}`} d={tear(px, py, 1.0)} fill={BLUE} opacity={g * (u < 0.1 ? u / 0.1 : u > 0.8 ? (1 - u) / 0.2 : 1)} transform={`rotate(${ang} ${px} ${py})`} />;
+        return <path key={`${side}${i}`} d={tear(px, py, 1.0)} fill={BLUE} stroke={HOLE} strokeWidth={4} paintOrder="stroke" opacity={g * (u < 0.1 ? u / 0.1 : u > 0.8 ? (1 - u) / 0.2 : 1)} transform={`rotate(${ang} ${px} ${py})`} />;
       }));
       break;
     }
     case "découragement": { // petit nuage de pluie au-dessus de la tête, trois traits de pluie
       const cyc = top - 46, k = g;
       signs = k > 0.01 && <g>
-        <path {...S} fill="#FDFCFB" d={`M ${X - 30} ${cyc + 10} C ${X - 44} ${cyc + 10} ${X - 42} ${cyc - 10} ${X - 26} ${cyc - 8} C ${X - 24} ${cyc - 24} ${X - 2} ${cyc - 26} ${X + 4} ${cyc - 12} C ${X + 14} ${cyc - 22} ${X + 34} ${cyc - 14} ${X + 30} ${cyc - 2} C ${X + 44} ${cyc} ${X + 40} ${cyc + 12} ${X + 28} ${cyc + 10} Z`} transform={`translate(${X} ${cyc}) scale(${k}) translate(${-X} ${-cyc})`} />
+        <path {...S} fill={HOLE} d={`M ${X - 30} ${cyc + 10} C ${X - 44} ${cyc + 10} ${X - 42} ${cyc - 10} ${X - 26} ${cyc - 8} C ${X - 24} ${cyc - 24} ${X - 2} ${cyc - 26} ${X + 4} ${cyc - 12} C ${X + 14} ${cyc - 22} ${X + 34} ${cyc - 14} ${X + 30} ${cyc - 2} C ${X + 44} ${cyc} ${X + 40} ${cyc + 12} ${X + 28} ${cyc + 10} Z`} transform={`translate(${X} ${cyc}) scale(${k}) translate(${-X} ${-cyc})`} />
         {[-16, 0, 16].map((ox, i) => { const u = ((lt * 1.6 + i / 3) % 1); return <line key={i} {...S} strokeWidth={3.5} x1={X + ox - 2 * u} y1={cyc + 16 + u * 22} x2={X + ox - 4 - 2 * u} y2={cyc + 26 + u * 22} opacity={(1 - u) * k} />; })}
       </g>;
       break;
@@ -83,7 +84,7 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
     case "inquiétude": { // une seule goutte de sueur, qui glisse le long de la tempe
       const u = (lt % 1.6) / 1.6;
       const px = X + R * 0.78 + 3 * u, py = cy - R * 0.45 + u * 26;
-      signs = <path d={tear(px, py, 0.95)} fill={BLUE} opacity={g * (u < 0.8 ? 1 : (1 - u) / 0.2)} />;
+      signs = <path d={tear(px, py, 0.95)} fill={BLUE} stroke={HOLE} strokeWidth={4} paintOrder="stroke" opacity={g * (u < 0.8 ? 1 : (1 - u) / 0.2)} />;
       break;
     }
     case "perdue": boil = true; signs = three((p, i) => <path {...S} strokeWidth={3} d={spiral(p.x, p.y, p.sc * 1.1, lt * 3 + i * 2, i * 50)} />); break;
@@ -91,7 +92,7 @@ function Emotion({ name, cx, base, t, t0, seed }: { name: string; cx: number; ba
     case "déclic (ampoule)": { // une ampoule, trois rayons
       const k = pop(t, t0 + 0.2), bx = X, by = top - 34 * k, s = k;
       signs = k > 0.01 && <g>
-        <path d={`M ${bx - 13 * s} ${by + 4 * s} C ${bx - 22 * s} ${by - 12 * s} ${bx - 10 * s} ${by - 26 * s} ${bx} ${by - 26 * s} C ${bx + 10 * s} ${by - 26 * s} ${bx + 22 * s} ${by - 12 * s} ${bx + 13 * s} ${by + 4 * s} L ${bx + 8 * s} ${by + 12 * s} L ${bx - 8 * s} ${by + 12 * s} Z`} fill="#FDFCFB" {...{ stroke: BLUE, strokeWidth: 4, strokeLinejoin: "round" }} />
+        <path d={`M ${bx - 13 * s} ${by + 4 * s} C ${bx - 22 * s} ${by - 12 * s} ${bx - 10 * s} ${by - 26 * s} ${bx} ${by - 26 * s} C ${bx + 10 * s} ${by - 26 * s} ${bx + 22 * s} ${by - 12 * s} ${bx + 13 * s} ${by + 4 * s} L ${bx + 8 * s} ${by + 12 * s} L ${bx - 8 * s} ${by + 12 * s} Z`} fill={HOLE} {...{ stroke: BLUE, strokeWidth: 4, strokeLinejoin: "round" }} />
         <path {...S} strokeWidth={3.5} d={`M ${bx - 7 * s} ${by + 17 * s} h ${14 * s} M ${bx - 5 * s} ${by + 22 * s} h ${10 * s} M ${bx - 4 * s} ${by - 6 * s} l 4 ${-6 * s} l 4 ${6 * s}`} />
         {[-140, -90, -40].map((deg, i) => { const a = (deg * Math.PI) / 180, r0 = 32 * s, len = 12 * s * (1 + 0.4 * Math.max(0, Math.sin(lt * 9 + i))); return <line key={i} {...S} x1={bx + Math.cos(a) * r0} y1={by - 8 * s + Math.sin(a) * r0} x2={bx + Math.cos(a) * (r0 + len)} y2={by - 8 * s + Math.sin(a) * (r0 + len)} />; })}
       </g>;
@@ -154,17 +155,20 @@ const BEST: Record<string, number> = {
   "tristesse": 0.85, "découragement": 1.3, "épuisement": 1.2, "frustration": 1.0, "inquiétude": 0.95, "perdue": 1.1,
   "déclic (étincelles)": 1.25, "déclic (ampoule)": 1.25, "détermination": 0.49, "fierté": 1.3, "soulagement": 1.45, "gratitude": 1.0,
 };
-export const EmotionsFixe: React.FC = () => {
+export const EmotionsFixe: React.FC<{ dark?: "" | "mint" | "paper" }> = ({ dark = "" }) => {
+  const BG = dark ? "#3B1F1A" : PAPER;
+  BROWN = dark ? PAPER : "#3B1F1A"; BLUE = dark === "mint" ? "#BFE0D6" : dark === "paper" ? PAPER : "#22398C"; HOLE = BG;
+  S = { ...S, stroke: BLUE };
   const pos = (i: number) => [200 + (i % 3) * 340, 400 + Math.floor(i / 3) * 290] as [number, number];
   return (
-    <AbsoluteFill style={{ background: PAPER }}>
-      <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(42,42,39,.09) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(42,42,39,.09) 1.5px, transparent 1.5px)", backgroundSize: "60px 60px" }} />
-      <div style={{ position: "absolute", left: 90, top: 100, font: `600 52px/1.2 ${SANS}`, color: INK }}>Les émotions de la goutte</div>
+    <AbsoluteFill style={{ background: BG }}>
+      <AbsoluteFill style={{ backgroundImage: `linear-gradient(${dark ? "rgba(253,252,251,.06)" : "rgba(42,42,39,.09)"} 1.5px, transparent 1.5px), linear-gradient(90deg, ${dark ? "rgba(253,252,251,.06)" : "rgba(42,42,39,.09)"} 1.5px, transparent 1.5px)`, backgroundSize: "60px 60px" }} />
+      <div style={{ position: "absolute", left: 90, top: 100, font: `600 52px/1.2 ${SANS}`, color: dark ? PAPER : INK }}>Les émotions de la goutte</div>
       <svg width={1080} height={1440} style={{ position: "absolute", inset: 0 }}>
         <defs><filter id="boil" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves={2} seed={2} /><feDisplacementMap in="SourceGraphic" scale={2.2} /></filter></defs>
         {EMOS.map((e, i) => { const [cx, base] = pos(i); return <Emotion key={e} name={e} cx={cx} base={base} t={2 + BEST[e]} t0={2} seed={0} />; })}
       </svg>
-      {EMOS.map((e, i) => { const [cx, base] = pos(i); return <div key={e} style={{ position: "absolute", left: cx, top: base + 38, transform: "translateX(-50%)", font: `600 28px/1 ${SANS}`, color: MUTED, whiteSpace: "nowrap" }}>{e}</div>; })}
+      {EMOS.map((e, i) => { const [cx, base] = pos(i); return <div key={e} style={{ position: "absolute", left: cx, top: base + 38, transform: "translateX(-50%)", font: `600 28px/1 ${SANS}`, color: dark ? "#BFB2AC" : MUTED, whiteSpace: "nowrap" }}>{e}</div>; })}
     </AbsoluteFill>
   );
 };
